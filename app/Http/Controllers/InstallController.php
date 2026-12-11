@@ -82,7 +82,9 @@ class InstallController extends Controller
             report($e);
             Schema::dropAllTables(); // la base estaba vacía al empezar: se deja como estaba
             Installation::release();
-            throw ValidationException::withMessages(['db_host' => __('app.install.failed')]);
+            // El asistente solo es accesible antes de instalar; se muestra la causa para poder diagnosticar.
+            $detail = str_replace($data['db_password'] ?? "\0", '***', $e::class.': '.$e->getMessage());
+            throw ValidationException::withMessages(['db_host' => __('app.install.failed').' '.mb_substr($detail, 0, 500)]);
         }
 
         return redirect()->route('login')->with('status', __('app.install.done'));

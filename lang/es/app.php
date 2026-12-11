@@ -58,6 +58,6 @@ return [
         'db_host' => 'Servidor', 'db_port' => 'Puerto', 'db_name' => 'Nombre de la base de datos', 'db_user' => 'Usuario', 'db_password' => 'Contraseña',
         'admin' => 'Cuenta de administrador general', 'submit' => 'Instalar',
         'db_failed' => 'No se pudo conectar con la base de datos. Revisa los datos.', 'db_not_empty' => 'La base de datos ya contiene tablas. Usa una vacía.',
-        'failed' => 'La instalación ha fallado y se ha revertido el bloqueo. Revisa storage/logs.', 'done' => 'Instalación completada. Entra con la cuenta que has creado; se te pedirá configurar la verificación en dos pasos.',
+        'failed' => 'La instalación ha fallado y se ha revertido el bloqueo. Detalle: ', 'done' => 'Instalación completada. Entra con la cuenta que has creado; se te pedirá configurar la verificación en dos pasos.',
     ],
 ];

@@ -58,6 +58,6 @@ return [
         'db_host' => 'Host', 'db_port' => 'Port', 'db_name' => 'Database name', 'db_user' => 'Username', 'db_password' => 'Password',
         'admin' => 'General administrator account', 'submit' => 'Install',
         'db_failed' => 'Could not connect to the database. Check the details.', 'db_not_empty' => 'The database already contains tables. Use an empty one.',
-        'failed' => 'Installation failed and the lock was rolled back. Check storage/logs.', 'done' => 'Installation complete. Log in with the account you created; you will be asked to set up two-step verification.',
+        'failed' => 'Installation failed and the lock was rolled back. Detail:', 'done' => 'Installation complete. Log in with the account you created; you will be asked to set up two-step verification.',
     ],
 ];
