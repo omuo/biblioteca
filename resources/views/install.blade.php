@@ -27,6 +27,7 @@
 
     <h2>{{ __('app.install.admin') }}</h2>
     <x-field name="name" :label="__('app.fields.name')" required />
+    <x-field name="username" :label="__('app.fields.username')" :hint="__('app.fields.username_hint')" required />
     <x-field name="email" type="email" :label="__('app.fields.email')" required />
     <x-field name="password" type="password" :label="__('app.fields.password')" :hint="__('app.password.rules', ['min' => config('biblioteca.password_min_length')])" autocomplete="new-password" required />
     <x-field name="password_confirmation" type="password" :label="__('app.fields.password_confirmation')" autocomplete="new-password" required />

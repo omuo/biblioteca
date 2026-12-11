@@ -19,18 +19,21 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
-        $key = 'login:'.Str::lower($credentials['email']).'|'.$request->ip();
+        $credentials = $request->validate(['login' => ['required', 'string', 'max:255'], 'password' => ['required', 'string']]);
+        $login = trim($credentials['login']);
+        $key = 'login:'.Str::lower($login).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            throw ValidationException::withMessages(['email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)])]);
+            throw ValidationException::withMessages(['login' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)])]);
         }
 
-        if (! Auth::attempt([...$credentials, 'is_active' => true], false)) {
+        // Se puede entrar con el nombre de usuario o con el correo.
+        $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        if (! Auth::attempt([$field => $login, 'password' => $credentials['password'], 'is_active' => true], false)) {
             RateLimiter::hit($key, 300);
-            $known = User::where('email', $credentials['email'])->first();
-            Audit::log('auth.login_failed', null, ['email' => $credentials['email']], null, $known?->id);
-            throw ValidationException::withMessages(['email' => __('auth.failed')]);
+            $known = User::where($field, $login)->first();
+            Audit::log('auth.login_failed', null, ['login' => $login], null, $known?->id);
+            throw ValidationException::withMessages(['login' => __('auth.failed')]);
         }
 
         RateLimiter::clear($key);

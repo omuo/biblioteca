@@ -2,7 +2,8 @@
 
 ## Accounts
 - There is no public sign-up. Accounts are created by a **general administrator**, either with a temporary password that must be changed at first login, or by email invitation (the person picks their own password via a link).
-- Passwords: at least 12 characters with letters and numbers. Login is limited to 5 attempts per email+IP.
+- Passwords: at least 12 characters with letters and numbers. Login is limited to 5 attempts per username+IP.
+- Login uses **username or email**; library members are added by username.
 - Each user chooses their interface language (es/en) in their profile.
 
 ## Mandatory TOTP

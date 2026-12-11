@@ -4,7 +4,7 @@ return [
     'save' => 'Guardar', 'saved' => 'Cambios guardados.', 'edit' => 'Editar', 'delete' => 'Eliminar', 'search' => 'Buscar…',
     'must_change_password' => 'Debes cambiar tu contraseña antes de continuar.',
     'nav' => ['home' => 'Inicio', 'users' => 'Usuarios', 'libraries' => 'Bibliotecas', 'audit' => 'Auditoría', 'trash' => 'Papelera', 'settings' => 'Ajustes', 'profile' => 'Perfil', 'logout' => 'Salir'],
-    'fields' => ['name' => 'Nombre', 'email' => 'Correo electrónico', 'password' => 'Contraseña', 'password_confirmation' => 'Repite la contraseña', 'description' => 'Descripción'],
+    'fields' => ['login' => 'Usuario o correo', 'username' => 'Nombre de usuario', 'username_hint' => 'Letras, números, punto, guion y guion bajo (mín. 3).', 'name' => 'Nombre', 'email' => 'Correo electrónico', 'password' => 'Contraseña', 'password_confirmation' => 'Repite la contraseña', 'description' => 'Descripción'],
     'roles' => ['super_admin' => 'Administrador general', 'admin' => 'Administrador de biblioteca', 'editor' => 'Editor', 'reader' => 'Lector'],
     'login' => ['title' => 'Entrar', 'submit' => 'Entrar', 'forgot' => '¿Has olvidado la contraseña?'],
     'password' => [
@@ -30,13 +30,15 @@ return [
     'library' => ['catalog_soon' => 'El catálogo estará disponible en la fase 2.', 'no_catalog_access' => 'No eres miembro de esta biblioteca: puedes gestionar sus miembros, pero no ves su catálogo.'],
     'libraries' => ['new' => 'Nueva biblioteca'],
     'members' => [
-        'title' => 'Miembros', 'role' => 'Rol', 'add' => 'Añadir miembro', 'remove' => 'Quitar', 'existing_email' => 'Correo de una cuenta existente',
+        'title' => 'Miembros', 'role' => 'Rol', 'add' => 'Añadir miembro', 'remove' => 'Quitar', 'existing_username' => 'Nombre de usuario de una cuenta existente', 'existing_email' => 'Correo de una cuenta existente',
         'not_found' => 'No existe ninguna cuenta activa con ese correo.', 'already' => 'Esa cuenta ya es miembro.', 'last_admin' => 'La biblioteca debe conservar al menos un administrador.',
     ],
     'users' => [
+        'in_trash' => 'Ya existe una cuenta con ese usuario o correo en la papelera (:name). Restáurala desde Papelera.',
+        'resend_invite' => 'Reenviar invitación', 'resend_invite_help' => 'Envía a la persona un enlace por correo para que elija su contraseña. Requiere el SMTP configurado en Ajustes.', 'admin_password' => 'Tu contraseña de administrador', 'admin_password_help' => 'Es TU contraseña, la de la cuenta con la que has entrado, no la de la persona a la que restableces. Se pide como confirmación.',
         'new' => 'Nuevo usuario', 'inactive' => 'inactivo', 'active' => 'Cuenta activa', 'invite' => 'Enviar invitación por correo (la persona elige su contraseña)',
         'temp_password' => 'Contraseña temporal', 'temp_password_help' => 'Obligatoria si no envías invitación. Deberá cambiarla al entrar.',
-        'invited' => 'Cuenta creada e invitación enviada.', 'invite_failed' => 'Cuenta creada, pero no se pudo enviar la invitación. Revisa el SMTP.',
+        'invited' => 'Cuenta creada e invitación enviada.', 'invite_failed' => 'Cuenta creada, pero no se pudo enviar el correo de invitación. Configura el SMTP en Ajustes (servidor, puerto, usuario y contraseña de una cuenta de correo de tu hosting) y reenvía la invitación desde aquí, o dale una contraseña temporal.',
         'last_admin' => 'No puedes desactivar ni quitar el rol al último administrador general.', 'cannot_delete' => 'No puedes eliminar tu propia cuenta ni al último administrador general.',
         'delete' => 'Mover a la papelera', 'reset_totp' => 'Restablecer verificación en dos pasos',
         'reset_totp_help' => 'Borra el secreto y los códigos de recuperación. La persona deberá configurarlo de nuevo al entrar. Queda registrado en la auditoría.',

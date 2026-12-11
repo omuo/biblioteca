@@ -4,7 +4,7 @@ return [
     'save' => 'Save', 'saved' => 'Changes saved.', 'edit' => 'Edit', 'delete' => 'Delete', 'search' => 'Search…',
     'must_change_password' => 'You must change your password before continuing.',
     'nav' => ['home' => 'Home', 'users' => 'Users', 'libraries' => 'Libraries', 'audit' => 'Audit log', 'trash' => 'Trash', 'settings' => 'Settings', 'profile' => 'Profile', 'logout' => 'Log out'],
-    'fields' => ['name' => 'Name', 'email' => 'Email', 'password' => 'Password', 'password_confirmation' => 'Repeat password', 'description' => 'Description'],
+    'fields' => ['login' => 'Username or email', 'username' => 'Username', 'username_hint' => 'Letters, numbers, dot, hyphen and underscore (min. 3).', 'name' => 'Name', 'email' => 'Email', 'password' => 'Password', 'password_confirmation' => 'Repeat password', 'description' => 'Description'],
     'roles' => ['super_admin' => 'General administrator', 'admin' => 'Library administrator', 'editor' => 'Editor', 'reader' => 'Reader'],
     'login' => ['title' => 'Log in', 'submit' => 'Log in', 'forgot' => 'Forgot your password?'],
     'password' => [
@@ -30,13 +30,15 @@ return [
     'library' => ['catalog_soon' => 'The catalogue will arrive in phase 2.', 'no_catalog_access' => 'You are not a member of this library: you can manage its members but cannot see its catalogue.'],
     'libraries' => ['new' => 'New library'],
     'members' => [
-        'title' => 'Members', 'role' => 'Role', 'add' => 'Add member', 'remove' => 'Remove', 'existing_email' => 'Email of an existing account',
+        'title' => 'Members', 'role' => 'Role', 'add' => 'Add member', 'remove' => 'Remove', 'existing_username' => 'Username of an existing account', 'existing_email' => 'Email of an existing account',
         'not_found' => 'There is no active account with that email.', 'already' => 'That account is already a member.', 'last_admin' => 'The library must keep at least one administrator.',
     ],
     'users' => [
+        'in_trash' => 'An account with that username or email is in the trash (:name). Restore it from Trash.',
+        'resend_invite' => 'Resend invitation', 'resend_invite_help' => 'Emails the person a link to choose their password. Requires SMTP to be configured under Settings.', 'admin_password' => 'Your administrator password', 'admin_password_help' => 'This is YOUR password, the one of the account you are logged in with, not the person being reset. It is asked as a confirmation.',
         'new' => 'New user', 'inactive' => 'inactive', 'active' => 'Active account', 'invite' => 'Send an email invitation (the person chooses their password)',
         'temp_password' => 'Temporary password', 'temp_password_help' => 'Required if you do not send an invitation. It must be changed at first login.',
-        'invited' => 'Account created and invitation sent.', 'invite_failed' => 'Account created, but the invitation could not be sent. Check SMTP.',
+        'invited' => 'Account created and invitation sent.', 'invite_failed' => 'Account created, but the invitation email could not be sent. Configure SMTP under Settings (host, port, user and password of a mailbox on your hosting) and resend the invitation from here, or give them a temporary password.',
         'last_admin' => 'You cannot deactivate or demote the last general administrator.', 'cannot_delete' => 'You cannot delete your own account or the last general administrator.',
         'delete' => 'Move to trash', 'reset_totp' => 'Reset two-step verification',
         'reset_totp_help' => 'Removes the secret and recovery codes. The person must set it up again at next login. This is recorded in the audit log.',

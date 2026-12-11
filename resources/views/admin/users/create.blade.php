@@ -6,6 +6,7 @@
 <form method="post" action="{{ route('admin.users.store') }}" class="card">
     @csrf
     <x-field name="name" :label="__('app.fields.name')" required />
+    <x-field name="username" :label="__('app.fields.username')" :hint="__('app.fields.username_hint')" required />
     <x-field name="email" type="email" :label="__('app.fields.email')" required />
     <label for="locale">{{ __('app.profile.locale') }}</label>
     <select name="locale" id="locale">@foreach (config('biblioteca.locales') as $c => $n)<option value="{{ $c }}">{{ $n }}</option>@endforeach</select>
