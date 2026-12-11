@@ -22,7 +22,7 @@ class InstallTest extends TestCase
 
     public function test_wizard_validates_input(): void
     {
-        $this->post('/instalar', ['password' => 'short'])->assertSessionHasErrors(['app_url', 'db_host', 'name', 'email', 'password']);
+        $this->post('/instalar', ['password' => 'short'])->assertSessionHasErrors(['app_url', 'db_host', 'name', 'username', 'email', 'password']);
     }
 
     public function test_wizard_reports_unreachable_database_without_creating_lock(): void
@@ -30,7 +30,7 @@ class InstallTest extends TestCase
         $this->post('/instalar', [
             'app_url' => 'https://biblioteca.test', 'locale' => 'es', 'db_host' => '127.0.0.1', 'db_port' => 1,
             'db_database' => 'x', 'db_username' => 'x', 'db_password' => 'x',
-            'name' => 'Admin', 'email' => 'a@example.test', 'password' => 'correct-horse-9', 'password_confirmation' => 'correct-horse-9',
+            'name' => 'Admin', 'username' => 'admin', 'email' => 'a@example.test', 'password' => 'correct-horse-9', 'password_confirmation' => 'correct-horse-9',
         ])->assertSessionHasErrors('db_host');
         $this->assertFileDoesNotExist($this->lockFile);
     }

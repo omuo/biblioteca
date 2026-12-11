@@ -24,7 +24,7 @@ class AuthTest extends TestCase
     private function user(array $attrs = []): User
     {
         return User::create(array_merge([
-            'name' => 'Ana', 'email' => 'ana@example.test', 'password' => 'correct-horse-9',
+            'name' => 'Ana', 'username' => 'ana', 'email' => 'ana@example.test', 'password' => 'correct-horse-9',
         ], $attrs));
     }
 
@@ -44,7 +44,7 @@ class AuthTest extends TestCase
     public function test_login_without_totp_forces_setup_and_blocks_app(): void
     {
         $user = $this->user();
-        $this->post('/entrar', ['email' => $user->email, 'password' => 'correct-horse-9'])->assertRedirect();
+        $this->post('/entrar', ['login' => $user->username, 'password' => 'correct-horse-9'])->assertRedirect();
         $this->get('/')->assertRedirect('/2fa/activar');
         $this->get('/perfil')->assertRedirect('/2fa/activar');
     }
@@ -52,7 +52,7 @@ class AuthTest extends TestCase
     public function test_wrong_password_is_rejected_and_audited(): void
     {
         $this->user();
-        $this->post('/entrar', ['email' => 'ana@example.test', 'password' => 'nope'])->assertSessionHasErrors('email');
+        $this->post('/entrar', ['login' => 'ana', 'password' => 'nope'])->assertSessionHasErrors('login');
         $this->assertGuest();
         $this->assertTrue(AuditLog::where('action', 'auth.login_failed')->exists());
     }
@@ -61,16 +61,23 @@ class AuthTest extends TestCase
     {
         $this->user();
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/entrar', ['email' => 'ana@example.test', 'password' => 'bad']);
+            $this->post('/entrar', ['login' => 'ana', 'password' => 'bad']);
         }
-        $this->post('/entrar', ['email' => 'ana@example.test', 'password' => 'correct-horse-9'])->assertSessionHasErrors('email');
+        $this->post('/entrar', ['login' => 'ana', 'password' => 'correct-horse-9'])->assertSessionHasErrors('login');
         $this->assertGuest();
+    }
+
+    public function test_login_works_with_email_too(): void
+    {
+        $this->user();
+        $this->post('/entrar', ['login' => 'ana@example.test', 'password' => 'correct-horse-9'])->assertRedirect();
+        $this->assertAuthenticated();
     }
 
     public function test_inactive_user_cannot_login(): void
     {
         $this->user(['is_active' => false]);
-        $this->post('/entrar', ['email' => 'ana@example.test', 'password' => 'correct-horse-9'])->assertSessionHasErrors('email');
+        $this->post('/entrar', ['login' => 'ana', 'password' => 'correct-horse-9'])->assertSessionHasErrors('login');
         $this->assertGuest();
     }
 
@@ -96,7 +103,7 @@ class AuthTest extends TestCase
     {
         $user = $this->user();
         $secret = $this->withTotp($user);
-        $this->post('/entrar', ['email' => $user->email, 'password' => 'correct-horse-9']);
+        $this->post('/entrar', ['login' => $user->username, 'password' => 'correct-horse-9']);
         $this->get('/')->assertRedirect('/2fa');
 
         $this->post('/2fa', ['code' => '123456'])->assertSessionHasErrors('code');
@@ -111,11 +118,11 @@ class AuthTest extends TestCase
         $user = $this->user();
         $secret = $this->withTotp($user);
         $code = Totp::code($secret, Totp::step());
-        $this->post('/entrar', ['email' => $user->email, 'password' => 'correct-horse-9']);
+        $this->post('/entrar', ['login' => $user->username, 'password' => 'correct-horse-9']);
         $this->post('/2fa', ['code' => $code])->assertRedirect();
         $this->post('/salir');
 
-        $this->post('/entrar', ['email' => $user->email, 'password' => 'correct-horse-9']);
+        $this->post('/entrar', ['login' => $user->username, 'password' => 'correct-horse-9']);
         $this->post('/2fa', ['code' => $code])->assertSessionHasErrors('code');
     }
 
@@ -125,12 +132,12 @@ class AuthTest extends TestCase
         $this->withTotp($user);
         $codes = RecoveryCode::regenerate($user);
 
-        $this->post('/entrar', ['email' => $user->email, 'password' => 'correct-horse-9']);
+        $this->post('/entrar', ['login' => $user->username, 'password' => 'correct-horse-9']);
         $this->post('/2fa', ['code' => $codes[0]])->assertRedirect();
         $this->get('/')->assertOk();
         $this->post('/salir');
 
-        $this->post('/entrar', ['email' => $user->email, 'password' => 'correct-horse-9']);
+        $this->post('/entrar', ['login' => $user->username, 'password' => 'correct-horse-9']);
         $this->post('/2fa', ['code' => $codes[0]])->assertSessionHasErrors('code');
         $this->post('/2fa', ['code' => $codes[1]])->assertRedirect();
     }

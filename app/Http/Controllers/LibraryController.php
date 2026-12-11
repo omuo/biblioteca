@@ -32,15 +32,15 @@ class LibraryController extends Controller
     {
         Gate::authorize('manage-library', $library);
         $data = $request->validate([
-            'email' => ['required', 'email'],
+            'username' => ['required', 'string', 'max:50'],
             'role' => ['required', Rule::enum(LibraryRole::class)],
         ]);
-        $user = User::where('email', $data['email'])->where('is_active', true)->first();
+        $user = User::where('username', trim($data['username']))->where('is_active', true)->first();
         if (! $user) {
-            throw ValidationException::withMessages(['email' => __('app.members.not_found')]);
+            throw ValidationException::withMessages(['username' => __('app.members.not_found')]);
         }
         if ($library->members()->where('users.id', $user->id)->exists()) {
-            throw ValidationException::withMessages(['email' => __('app.members.already')]);
+            throw ValidationException::withMessages(['username' => __('app.members.already')]);
         }
         $library->members()->attach($user->id, ['role' => $data['role']]);
         Audit::log('member.added', $user, ['role' => $data['role']], $library->id);

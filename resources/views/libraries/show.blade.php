@@ -15,10 +15,10 @@
 <div class="card">
     <h2>{{ __('app.members.title') }}</h2>
     <table>
-        <tr><th>{{ __('app.fields.name') }}</th><th>{{ __('app.fields.email') }}</th><th>{{ __('app.members.role') }}</th><th></th></tr>
+        <tr><th>{{ __('app.fields.name') }}</th><th>{{ __('app.fields.username') }}</th><th>{{ __('app.members.role') }}</th><th></th></tr>
         @foreach ($members as $m)
         <tr>
-            <td>{{ $m->name }}</td><td>{{ $m->email }}</td>
+            <td>{{ $m->name }}</td><td>{{ $m->username }}</td>
             <td>
                 <form method="post" action="{{ route('libraries.members.update', [$library, $m]) }}" class="inline">
                     @csrf @method('PUT')
@@ -38,7 +38,7 @@
     <h2>{{ __('app.members.add') }}</h2>
     <form method="post" action="{{ route('libraries.members.add', $library) }}">
         @csrf
-        <x-field name="email" type="email" :label="__('app.members.existing_email')" required />
+        <x-field name="username" :label="__('app.members.existing_username')" required />
         <label for="role">{{ __('app.members.role') }}</label>
         <select name="role" id="role">@foreach ($roles as $r)<option value="{{ $r->value }}" @selected($r->value === 'reader')>{{ $r->label() }}</option>@endforeach</select>
         <button type="submit">{{ __('app.members.add') }}</button>

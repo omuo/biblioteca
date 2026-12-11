@@ -34,6 +34,7 @@ class InstallController extends Controller
             'db_username' => ['required', 'string', 'max:64'],
             'db_password' => ['nullable', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/'],
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'confirmed', Password::min(config('biblioteca.password_min_length'))->letters()->numbers()],
         ]);
@@ -59,7 +60,7 @@ class InstallController extends Controller
         }
         // Una base vacía, o con restos de un intento fallido (solo tablas nuestras y sin usuarios), es válida.
         $known = ['users', 'password_reset_tokens', 'recovery_codes', 'libraries', 'library_user', 'audit_logs', 'settings', 'migrations'];
-        $existing = array_map(fn ($t) => $t['name'], Schema::getTables());
+        $existing = array_map(fn ($t) => $t->name, DB::select('select table_name as name from information_schema.tables where table_schema = database()'));
         $leftovers = array_intersect($existing, $known);
         if (array_diff($existing, $known) || (in_array('users', $existing, true) && DB::table('users')->exists())) {
             throw ValidationException::withMessages(['db_database' => __('app.install.db_not_empty')]);
@@ -79,7 +80,7 @@ class InstallController extends Controller
             }
             Artisan::call('migrate', ['--force' => true]);
             $user = User::create([
-                'name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'],
+                'name' => $data['name'], 'username' => strtolower($data['username']), 'email' => $data['email'], 'password' => $data['password'],
                 'locale' => $data['locale'], 'is_super_admin' => true,
             ]);
             Audit::log('install.completed', $user, [], null, $user->id);

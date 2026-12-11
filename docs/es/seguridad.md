@@ -2,7 +2,8 @@
 
 ## Cuentas
 - No hay registro público. Las cuentas las crea un **administrador general** (con contraseña temporal que debe cambiarse al entrar, o por invitación por correo: la persona elige su contraseña con un enlace).
-- Contraseñas: mínimo 12 caracteres con letras y números. Inicio de sesión limitado a 5 intentos por correo+IP.
+- Contraseñas: mínimo 12 caracteres con letras y números. Inicio de sesión limitado a 5 intentos por usuario+IP.
+- Se entra con **nombre de usuario o correo**; los miembros de una biblioteca se añaden por nombre de usuario.
 - Cada usuario elige su idioma (es/en) en el perfil.
 
 ## TOTP obligatorio

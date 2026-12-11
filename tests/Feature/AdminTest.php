@@ -12,6 +12,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class AdminTest extends TestCase
@@ -29,7 +30,7 @@ class AdminTest extends TestCase
         static $n = 0;
         $n++;
         $user = User::create(array_merge([
-            'name' => "U$n", 'email' => "u$n@example.test", 'password' => 'correct-horse-9',
+            'name' => "U$n", 'username' => "user$n", 'email' => "u$n@example.test", 'password' => 'correct-horse-9',
         ], $attrs));
         $user->forceFill(['totp_secret' => Totp::generateSecret(), 'totp_confirmed_at' => now()])->save();
         $this->actingAs($user)->withSession(['totp_ok' => true]);
@@ -49,7 +50,7 @@ class AdminTest extends TestCase
     {
         $admin = $this->login(['is_super_admin' => true]);
         $this->post('/admin/users', [
-            'name' => 'Luis', 'email' => 'luis@example.test', 'locale' => 'en', 'password' => 'temporal-pass-1',
+            'name' => 'Luis', 'username' => 'luis', 'email' => 'luis@example.test', 'locale' => 'en', 'password' => 'temporal-pass-1',
             'is_super_admin' => 0, 'invite' => 0,
         ])->assertRedirect('/admin/users');
 
@@ -63,14 +64,41 @@ class AdminTest extends TestCase
     {
         Notification::fake();
         $this->login(['is_super_admin' => true]);
-        $this->post('/admin/users', ['name' => 'Eva', 'email' => 'eva@example.test', 'locale' => 'es', 'invite' => 1])->assertRedirect('/admin/users');
+        $this->post('/admin/users', ['name' => 'Eva', 'username' => 'eva', 'email' => 'eva@example.test', 'locale' => 'es', 'invite' => 1])->assertRedirect('/admin/users');
         Notification::assertSentTo(User::where('email', 'eva@example.test')->first(), ResetPassword::class);
+    }
+
+    public function test_invitation_failure_does_not_500_and_can_be_resent(): void
+    {
+        $this->login(['is_super_admin' => true]);
+        Password::shouldReceive('sendResetLink')->andThrow(new \RuntimeException('smtp down'));
+        $this->post('/admin/users', ['name' => 'Eva', 'username' => 'eva', 'email' => 'eva@example.test', 'locale' => 'es', 'invite' => 1])
+            ->assertRedirect()->assertSessionHasErrors('invite');
+        $eva = User::where('username', 'eva')->firstOrFail();
+        $this->post("/admin/users/{$eva->id}/invite")->assertSessionHasErrors('invite');
+    }
+
+    public function test_duplicate_or_invalid_username_is_rejected(): void
+    {
+        $a = $this->login(['is_super_admin' => true]);
+        $base = ['name' => 'N', 'email' => 'n@example.test', 'locale' => 'es', 'password' => 'temporal-pass-1'];
+        $this->post('/admin/users', $base + ['username' => 'bad name'])->assertSessionHasErrors('username');
+        $this->post('/admin/users', $base + ['username' => $a->username])->assertSessionHasErrors('username'); // existe (case-insensitive en MariaDB; aquí exacto)
+    }
+
+    public function test_creating_account_that_is_in_trash_explains_it(): void
+    {
+        $this->login(['is_super_admin' => true]);
+        $gone = User::create(['name' => 'Gone', 'username' => 'gone', 'email' => 'gone@example.test', 'password' => 'correct-horse-9']);
+        $gone->delete();
+        $this->post('/admin/users', ['name' => 'G', 'username' => 'gone', 'email' => 'new@example.test', 'locale' => 'es', 'password' => 'temporal-pass-1'])
+            ->assertSessionHasErrors('username');
     }
 
     public function test_last_super_admin_is_protected(): void
     {
         $admin = $this->login(['is_super_admin' => true]);
-        $this->put("/admin/users/{$admin->id}", ['name' => 'X', 'email' => $admin->email, 'locale' => 'es', 'is_super_admin' => 0, 'is_active' => 1])
+        $this->put("/admin/users/{$admin->id}", ['name' => 'X', 'username' => $admin->username, 'email' => $admin->email, 'locale' => 'es', 'is_super_admin' => 0, 'is_active' => 1])
             ->assertSessionHasErrors('is_super_admin');
         $this->delete("/admin/users/{$admin->id}")->assertSessionHasErrors('user');
         $this->assertTrue($admin->fresh()->is_super_admin);
@@ -79,7 +107,7 @@ class AdminTest extends TestCase
     public function test_soft_delete_and_restore_user(): void
     {
         $this->login(['is_super_admin' => true]);
-        $other = User::create(['name' => 'Otro', 'email' => 'otro@example.test', 'password' => 'correct-horse-9']);
+        $other = User::create(['name' => 'Otro', 'username' => 'otro', 'email' => 'otro@example.test', 'password' => 'correct-horse-9']);
         $this->delete("/admin/users/{$other->id}")->assertRedirect('/admin/users');
         $this->assertSoftDeleted($other);
         $this->get('/admin/trash')->assertSee('otro@example.test');
@@ -90,7 +118,7 @@ class AdminTest extends TestCase
     public function test_admin_totp_reset_requires_password_and_reason_and_is_audited(): void
     {
         $this->login(['is_super_admin' => true]);
-        $target = User::create(['name' => 'T', 'email' => 't@example.test', 'password' => 'correct-horse-9']);
+        $target = User::create(['name' => 'T', 'username' => 'tt', 'email' => 't@example.test', 'password' => 'correct-horse-9']);
         $target->forceFill(['totp_secret' => Totp::generateSecret(), 'totp_confirmed_at' => now()])->save();
         RecoveryCode::regenerate($target);
 
@@ -122,15 +150,15 @@ class AdminTest extends TestCase
         $other = Library::create(['name' => 'Otra']);
         $boss = $this->login();
         $lib->members()->attach($boss->id, ['role' => 'admin']);
-        $reader = User::create(['name' => 'R', 'email' => 'r@example.test', 'password' => 'correct-horse-9']);
+        $reader = User::create(['name' => 'R', 'username' => 'rr', 'email' => 'r@example.test', 'password' => 'correct-horse-9']);
 
-        $this->post("/bibliotecas/{$lib->id}/miembros", ['email' => 'r@example.test', 'role' => 'reader'])->assertRedirect();
+        $this->post("/bibliotecas/{$lib->id}/miembros", ['username' => 'rr', 'role' => 'reader'])->assertRedirect();
         $this->assertSame('reader', $reader->roleIn($lib)->value);
         $this->assertFalse($reader->can('edit-catalog', $lib));
         $this->assertFalse($reader->can('manage-library', $lib));
 
         // un admin de una biblioteca no gestiona otra
-        $this->post("/bibliotecas/{$other->id}/miembros", ['email' => 'r@example.test', 'role' => 'reader'])->assertForbidden();
+        $this->post("/bibliotecas/{$other->id}/miembros", ['username' => 'rr', 'role' => 'reader'])->assertForbidden();
         $this->get("/bibliotecas/{$other->id}")->assertForbidden();
 
         // no se puede dejar la biblioteca sin administrador
@@ -147,7 +175,7 @@ class AdminTest extends TestCase
         $reader = $this->login();
         $lib->members()->attach($reader->id, ['role' => 'reader']);
         $this->get("/bibliotecas/{$lib->id}")->assertOk();
-        $this->post("/bibliotecas/{$lib->id}/miembros", ['email' => 'x@example.test', 'role' => 'admin'])->assertForbidden();
+        $this->post("/bibliotecas/{$lib->id}/miembros", ['username' => 'xx', 'role' => 'admin'])->assertForbidden();
     }
 
     public function test_settings_store_encrypted_smtp_password(): void

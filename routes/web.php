@@ -57,6 +57,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
 
         Route::prefix('admin')->name('admin.')->middleware('super')->group(function () {
             Route::resource('users', Admin\UserController::class)->except('show')->parameters(['users' => 'user']);
+            Route::post('users/{user}/invite', [Admin\UserController::class, 'invite'])->name('users.invite');
             Route::post('users/{user}/reset-totp', [Admin\UserController::class, 'resetTotp'])->name('users.reset-totp');
             Route::resource('libraries', Admin\LibraryController::class)->except('show')->parameters(['libraries' => 'library']);
             Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings');
