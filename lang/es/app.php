@@ -48,7 +48,7 @@ return [
     'audit' => ['filter' => 'Filtrar por acción (p. ej. auth, user)', 'when' => 'Fecha', 'who' => 'Quién', 'action' => 'Acción', 'detail' => 'Detalle'],
     'settings' => [
         'smtp' => 'Correo (SMTP)', 'host' => 'Servidor', 'port' => 'Puerto', 'scheme' => 'Cifrado', 'username' => 'Usuario', 'password' => 'Contraseña',
-        'password_kept' => 'Déjalo vacío para conservar la actual.', 'from_address' => 'Remitente', 'from_name' => 'Nombre del remitente',
+        'password_length' => 'Guardada: :n caracteres (si no coincide con la de tu buzón, el navegador la ha rellenado mal).', 'password_kept' => 'Déjalo vacío para conservar la actual.', 'from_address' => 'Remitente', 'from_name' => 'Nombre del remitente',
         'security' => 'Seguridad', 'totp_readers' => 'Exigir verificación en dos pasos también a quienes solo son lectores',
         'test' => 'Enviar correo de prueba', 'test_help' => 'Envía un mensaje de prueba a tu propio correo.', 'test_sent' => 'Correo de prueba enviado.',
         'test_failed' => 'No se pudo enviar el correo. Revisa la configuración (detalles en storage/logs).', 'test_subject' => 'Prueba de correo', 'test_body' => 'El correo SMTP funciona.',

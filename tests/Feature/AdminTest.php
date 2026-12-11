@@ -192,6 +192,22 @@ class AdminTest extends TestCase
         $this->assertStringNotContainsString('smtp-secret', json_encode(AuditLog::all()->toArray()));
     }
 
+    public function test_test_mail_shows_real_smtp_error_without_password(): void
+    {
+        $this->login(['is_super_admin' => true]);
+        $this->put('/admin/settings', [
+            'mail_host' => '127.0.0.1', 'mail_port' => 1, 'mail_scheme' => 'smtp', 'mail_username' => 'buzon@example.test',
+            'mail_password' => 'sup3r-secreta', 'mail_from_address' => 'b@example.test', 'mail_from_name' => 'B', 'totp_required_readers' => 1,
+        ])->assertRedirect();
+        $resp = $this->post('/admin/settings/test-mail');
+        $resp->assertSessionHasErrors('mail');
+        $msg = session('errors')->first('mail');
+        $this->assertStringContainsString('127.0.0.1:1', $msg);
+        $this->assertStringContainsString('buzon@example.test', $msg);
+        $this->assertStringNotContainsString('sup3r-secreta', $msg);
+        $this->get('/admin/settings')->assertSee('13 ');
+    }
+
     public function test_library_crud_is_super_admin_only_and_soft_deletes(): void
     {
         $this->login(['is_super_admin' => true]);

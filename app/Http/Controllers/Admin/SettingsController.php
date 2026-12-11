@@ -20,6 +20,7 @@ class SettingsController extends Controller
             'host' => Setting::get('mail_host'), 'port' => Setting::get('mail_port', '587'),
             'scheme' => Setting::get('mail_scheme', 'smtp'), 'username' => Setting::get('mail_username'),
             'has_password' => Setting::get('mail_password') !== null,
+            'password_length' => MailSettings::storedPasswordLength(),
             'from_address' => Setting::get('mail_from_address'), 'from_name' => Setting::get('mail_from_name', config('app.name')),
             'totp_required_readers' => Setting::bool('totp_required_readers', true),
         ]]);
@@ -57,7 +58,7 @@ class SettingsController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->withErrors(['mail' => __('app.settings.test_failed')]);
+            return back()->withErrors(['mail' => __('app.settings.test_failed').' '.MailSettings::describe($e).' — '.MailSettings::summary()]);
         }
         Audit::log('settings.mail_tested');
 

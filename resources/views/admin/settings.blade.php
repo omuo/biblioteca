@@ -14,8 +14,8 @@
             <select name="mail_scheme" id="mail_scheme"><option value="smtp" @selected($s['scheme']==='smtp')>STARTTLS (587)</option><option value="smtps" @selected($s['scheme']==='smtps')>SSL/TLS (465)</option></select>
         </div>
     </div>
-    <x-field name="mail_username" :label="__('app.settings.username')" :value="$s['username']" autocomplete="off" />
-    <x-field name="mail_password" type="password" :label="__('app.settings.password')" :hint="$s['has_password'] ? __('app.settings.password_kept') : null" autocomplete="new-password" />
+    <x-field name="mail_username" :label="__('app.settings.username')" :value="$s['username']" autocomplete="off" data-lpignore="true" data-1p-ignore />
+    <x-field name="mail_password" type="password" :label="__('app.settings.password')" :hint="$s['has_password'] ? __('app.settings.password_kept').' '.__('app.settings.password_length', ['n' => $s['password_length']]) : null" autocomplete="new-password" data-lpignore="true" data-1p-ignore />
     <x-field name="mail_from_address" type="email" :label="__('app.settings.from_address')" :value="$s['from_address']" />
     <x-field name="mail_from_name" :label="__('app.settings.from_name')" :value="$s['from_name']" />
     <h2 class="section-title">{{ __('app.settings.security') }}</h2>
