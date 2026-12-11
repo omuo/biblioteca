@@ -44,7 +44,7 @@ return [
         'reset_totp_help' => 'Borra el secreto y los códigos de recuperación. La persona deberá configurarlo de nuevo al entrar. Queda registrado en la auditoría.',
         'reason' => 'Motivo (se guarda en la auditoría)', 'totp_reset_done' => 'Verificación restablecida.',
     ],
-    'trash' => ['moved' => 'Movido a la papelera.', 'restored' => 'Restaurado.', 'restore' => 'Restaurar', 'deleted_at' => 'eliminado el :date'],
+    'trash' => ['empty' => 'La papelera está vacía.', 'moved' => 'Movido a la papelera.', 'restored' => 'Restaurado.', 'restore' => 'Restaurar', 'deleted_at' => 'eliminado el :date'],
     'audit' => ['filter' => 'Filtrar por acción (p. ej. auth, user)', 'when' => 'Fecha', 'who' => 'Quién', 'action' => 'Acción', 'detail' => 'Detalle'],
     'settings' => [
         'smtp' => 'Correo (SMTP)', 'host' => 'Servidor', 'port' => 'Puerto', 'scheme' => 'Cifrado', 'username' => 'Usuario', 'password' => 'Contraseña',

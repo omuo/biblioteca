@@ -44,7 +44,7 @@ return [
         'reset_totp_help' => 'Removes the secret and recovery codes. The person must set it up again at next login. This is recorded in the audit log.',
         'reason' => 'Reason (stored in the audit log)', 'totp_reset_done' => 'Verification reset.',
     ],
-    'trash' => ['moved' => 'Moved to trash.', 'restored' => 'Restored.', 'restore' => 'Restore', 'deleted_at' => 'deleted on :date'],
+    'trash' => ['empty' => 'The trash is empty.', 'moved' => 'Moved to trash.', 'restored' => 'Restored.', 'restore' => 'Restore', 'deleted_at' => 'deleted on :date'],
     'audit' => ['filter' => 'Filter by action (e.g. auth, user)', 'when' => 'Date', 'who' => 'Who', 'action' => 'Action', 'detail' => 'Detail'],
     'settings' => [
         'smtp' => 'Email (SMTP)', 'host' => 'Host', 'port' => 'Port', 'scheme' => 'Encryption', 'username' => 'Username', 'password' => 'Password',
