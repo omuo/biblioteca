@@ -57,7 +57,11 @@ class InstallController extends Controller
         } catch (Throwable $e) {
             throw ValidationException::withMessages(['db_host' => __('app.install.db_failed')]);
         }
-        if (Schema::hasTable('users') || Schema::hasTable('migrations')) {
+        // Una base vacía, o con restos de un intento fallido (solo tablas nuestras y sin usuarios), es válida.
+        $known = ['users', 'password_reset_tokens', 'recovery_codes', 'libraries', 'library_user', 'audit_logs', 'settings', 'migrations'];
+        $existing = array_map(fn ($t) => $t['name'], Schema::getTables());
+        $leftovers = array_intersect($existing, $known);
+        if (array_diff($existing, $known) || (in_array('users', $existing, true) && DB::table('users')->exists())) {
             throw ValidationException::withMessages(['db_database' => __('app.install.db_not_empty')]);
         }
 
@@ -66,6 +70,13 @@ class InstallController extends Controller
         }
 
         try {
+            if ($leftovers) {
+                Schema::disableForeignKeyConstraints();
+                foreach ($leftovers as $table) {
+                    Schema::dropIfExists($table);
+                }
+                Schema::enableForeignKeyConstraints();
+            }
             Artisan::call('migrate', ['--force' => true]);
             $user = User::create([
                 'name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'],
@@ -80,7 +91,7 @@ class InstallController extends Controller
             ]);
         } catch (Throwable $e) {
             report($e);
-            Schema::dropAllTables(); // la base estaba vacía al empezar: se deja como estaba
+            $this->dropOurTables(); // la base solo tenía tablas nuestras: se deja vacía
             Installation::release();
             // El asistente solo es accesible antes de instalar; se muestra la causa para poder diagnosticar.
             $detail = str_replace($data['db_password'] ?? "\0", '***', $e::class.': '.$e->getMessage());
@@ -88,5 +99,18 @@ class InstallController extends Controller
         }
 
         return redirect()->route('login')->with('status', __('app.install.done'));
+    }
+
+    private function dropOurTables(): void
+    {
+        try {
+            Schema::disableForeignKeyConstraints();
+            foreach (['recovery_codes', 'library_user', 'audit_logs', 'settings', 'password_reset_tokens', 'libraries', 'users', 'migrations'] as $t) {
+                Schema::dropIfExists($t);
+            }
+            Schema::enableForeignKeyConstraints();
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 }
