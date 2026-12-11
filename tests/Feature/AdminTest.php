@@ -110,7 +110,7 @@ class AdminTest extends TestCase
         $other = User::create(['name' => 'Otro', 'username' => 'otro', 'email' => 'otro@example.test', 'password' => 'correct-horse-9']);
         $this->delete("/admin/users/{$other->id}")->assertRedirect('/admin/users');
         $this->assertSoftDeleted($other);
-        $this->get('/admin/trash')->assertSee('otro@example.test');
+        $this->get('/admin/trash')->assertSee('otro')->assertSee(__('app.trash.restore'));
         $this->post("/admin/trash/users/{$other->id}")->assertRedirect();
         $this->assertNotSoftDeleted($other);
     }
