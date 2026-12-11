@@ -208,6 +208,19 @@ class AdminTest extends TestCase
         $this->get('/admin/settings')->assertSee('13 ');
     }
 
+    public function test_long_smtp_password_with_symbols_is_stored_intact(): void
+    {
+        $this->login(['is_super_admin' => true]);
+        $long = '  aB3$"\'\\<>&%#{}[]|^~`;:,.?/ñé€'.str_repeat('Zx9!', 40).'z  ';
+        $this->put('/admin/settings', [
+            'mail_host' => 'mail.example.test', 'mail_port' => 465, 'mail_scheme' => 'smtps', 'mail_username' => 'u@example.test',
+            'mail_password' => $long, 'totp_required_readers' => 1,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        \App\Support\MailSettings::apply();
+        $this->assertSame($long, config('mail.mailers.smtp.password'));
+        $this->assertSame(mb_strlen($long), \App\Support\MailSettings::storedPasswordLength());
+    }
+
     public function test_library_crud_is_super_admin_only_and_soft_deletes(): void
     {
         $this->login(['is_super_admin' => true]);
