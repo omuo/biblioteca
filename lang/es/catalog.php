@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Catálogo', 'add' => 'Añadir libro', 'organize' => 'Ubicaciones y categorías', 'library_page' => 'Miembros y ajustes',
+    'search_placeholder' => 'Título, autor, ISBN, editorial…', 'all' => 'Todas', 'only_pending' => 'Solo fichas pendientes de catalogar',
+    'empty' => 'Esta biblioteca todavía no tiene libros.', 'no_results' => 'No hay libros que coincidan con la búsqueda.',
+    'pending' => 'Pendiente de catalogar', 'copies_n' => '{0} Sin ejemplares|{1} 1 ejemplar|[2,*] :n ejemplares',
+    'saved_work' => 'Libro guardado.', 'trashed_work' => 'Libro movido a la papelera.', 'trashed_edition' => 'Edición movida a la papelera.', 'trashed_copy' => 'Ejemplar movido a la papelera.',
+    'restore' => 'Restaurar', 'restored' => 'Restaurado.', 'trash_empty' => 'La papelera del catálogo está vacía.',
+    'edit_work' => 'Editar libro', 'work_title' => 'Título', 'subtitle' => 'Subtítulo', 'original_title' => 'Título original', 'series' => 'Serie', 'series_volume' => 'Volumen',
+    'language' => 'Idioma', 'language_hint' => 'Código o nombre, p. ej. es, en, fr.', 'summary' => 'Resumen', 'cancel' => 'Cancelar',
+    'contributors' => 'Colaboradores', 'person_name' => 'Nombre', 'role' => 'Función', 'contributors_hint' => 'Autor, traductor, ilustrador… Si necesitas más filas, guarda y vuelve a editar.',
+    'contributor_roles' => ['author' => 'Autor', 'translator' => 'Traductor', 'illustrator' => 'Ilustrador', 'editor' => 'Editor literario', 'photographer' => 'Fotógrafo', 'other' => 'Otro'],
+    'classification' => 'Clasificación', 'categories' => 'Categorías', 'tags' => 'Etiquetas', 'tags_hint' => 'Libres, separadas por comas.', 'no_categories' => 'Aún no hay categorías. Créalas en «Ubicaciones y categorías».',
+    'first_edition' => 'Edición', 'first_edition_help' => 'Si dejas esta parte vacía, el libro quedará como ficha pendiente de catalogar, sin ejemplar.',
+    'editions' => 'Ediciones', 'add_edition' => 'Añadir edición', 'edit_edition' => 'Editar edición', 'no_editions' => 'Este libro aún no tiene ediciones.', 'edition' => ['unnamed' => 'Edición sin datos'],
+    'publisher' => 'Editorial', 'place' => 'Lugar de publicación', 'published' => 'Fecha de publicación', 'published_hint' => 'Año o fecha, p. ej. 1999 o 1999-05.', 'edition_number' => 'Número de edición',
+    'format' => 'Formato', 'format_hint' => 'Tapa dura, bolsillo, rústica…', 'pages' => 'Páginas', 'dimensions' => 'Dimensiones', 'notes' => 'Notas',
+    'cover' => 'Portada', 'cover_hint' => 'JPG, PNG o WebP, hasta 3 MB. Se guarda en tu hosting.', 'remove_cover' => 'Quitar la portada',
+    'isbn_hint' => 'ISBN-10 o ISBN-13, con o sin guiones.', 'isbn_invalid' => 'El ISBN no es válido.', 'isbn_duplicate' => 'Ya existe una edición con este ISBN en la biblioteca.',
+    'copies' => 'Ejemplares', 'add_copy' => 'Añadir ejemplar', 'no_copies' => 'Sin ejemplares.', 'i_have_copy' => 'Tengo un ejemplar de este libro', 'location' => 'Ubicación', 'no_location' => 'Sin ubicación',
+    'condition' => 'Estado', 'conditions' => ['new' => 'Como nuevo', 'good' => 'Bueno', 'fair' => 'Aceptable', 'poor' => 'Deteriorado'],
+    'acquired' => 'Adquirido', 'acquired_on' => 'Fecha de adquisición', 'acquired_from' => 'Procedencia',
+    'locations' => 'Ubicaciones', 'locations_help' => 'Organízalas en niveles: vivienda › habitación › mueble › balda.', 'no_locations' => 'Aún no hay ubicaciones.',
+    'add_location' => 'Añadir ubicación', 'location_example' => 'Salón, Estantería 1…', 'inside' => 'Dentro de', 'top_level' => '(nivel superior)',
+    'location_cycle' => 'Una ubicación no puede estar dentro de sí misma.', 'location_in_use' => 'No se puede eliminar: tiene ubicaciones dentro o ejemplares asignados.',
+    'add_category' => 'Añadir categoría',
+];

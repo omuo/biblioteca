@@ -1,0 +1,225 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\ContributorRole;
+use App\Models\Copy;
+use App\Models\Edition;
+use App\Models\Library;
+use App\Models\Location;
+use App\Models\Work;
+use App\Support\Audit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+class WorkController extends CatalogController
+{
+    public function index(Request $request, Library $library)
+    {
+        $this->canView($library);
+
+        $q = trim((string) $request->query('q'));
+        $works = $library->works()->with(['contributions.person', 'editions' => fn ($e) => $e->withCount('copies')])->withCount('editions');
+
+        if ($q !== '') {
+            $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q).'%';
+            $works->where(function ($w) use ($like, $q) {
+                $w->where('title', 'like', $like)->orWhere('original_title', 'like', $like)
+                    ->orWhere('subtitle', 'like', $like)->orWhere('series', 'like', $like)
+                    ->orWhereHas('contributions.person', fn ($p) => $p->where('name', 'like', $like))
+                    ->orWhereHas('editions', fn ($e) => $e->where('isbn', 'like', $like)->orWhere('publisher', 'like', $like));
+            });
+        }
+        if ($id = (int) $request->query('category')) {
+            $works->whereHas('categories', fn ($c) => $c->where('categories.id', $id));
+        }
+        if ($id = (int) $request->query('tag')) {
+            $works->whereHas('tags', fn ($c) => $c->where('tags.id', $id));
+        }
+        if ($id = (int) $request->query('location')) {
+            $loc = $library->locations()->find($id);
+            if ($loc) {
+                $works->whereHas('editions.copies', fn ($c) => $c->whereIn('location_id', $loc->descendantIds()));
+            }
+        }
+        if ($request->query('pending')) {
+            $works->where('pending', true);
+        }
+        if ($request->query('person')) {
+            $pid = (int) $request->query('person');
+            $works->whereHas('contributions', fn ($c) => $c->where('person_id', $pid));
+        }
+
+        return view('catalog.index', [
+            'library' => $library,
+            'works' => $works->orderBy('title')->paginate(24)->withQueryString(),
+            'q' => $q,
+            'categories' => $library->categories()->orderBy('name')->get(),
+            'tags' => $library->tags()->orderBy('name')->get(),
+            'locations' => Location::paths($library->id),
+            'canEdit' => $request->user()->can('edit-catalog', $library),
+            'total' => $library->works()->count(),
+        ]);
+    }
+
+    public function create(Library $library)
+    {
+        $this->canEdit($library);
+
+        return view('catalog.work-form', $this->formData($library, new Work, withEdition: true));
+    }
+
+    public function store(Request $request, Library $library)
+    {
+        $this->canEdit($library);
+        $data = $this->validated($request, $library, null);
+        $work = DB::transaction(function () use ($data, $library, $request) {
+            $work = new Work($data['work']);
+            $work->library_id = $library->id;
+            $work->created_by = $request->user()->id;
+            $work->save();
+            $this->syncRelations($work, $library, $data);
+
+            if ($data['edition']) {
+                $edition = new Edition($data['edition']);
+                $edition->library_id = $library->id;
+                $edition->work_id = $work->id;
+                $edition->save();
+                EditionController::storeCover($request, $library, $edition);
+                if ($request->boolean('add_copy')) {
+                    $copy = new Copy($data['copy']);
+                    $copy->library_id = $library->id;
+                    $copy->edition_id = $edition->id;
+                    $copy->save();
+                }
+            } else {
+                $work->forceFill(['pending' => true])->save();
+            }
+
+            return $work;
+        });
+        Audit::log('work.created', $work, ['title' => $work->title], $library->id);
+
+        return redirect()->route('works.show', [$library, $work])->with('status', __('catalog.saved_work'));
+    }
+
+    public function show(Request $request, Library $library, Work $work)
+    {
+        $this->canView($library);
+        $work->load(['contributions.person', 'categories', 'tags', 'editions.copies.location']);
+
+        return view('catalog.show', [
+            'library' => $library,
+            'work' => $work,
+            'canEdit' => $request->user()->can('edit-catalog', $library),
+            'locations' => Location::paths($library->id),
+        ]);
+    }
+
+    public function edit(Library $library, Work $work)
+    {
+        $this->canEdit($library);
+
+        return view('catalog.work-form', $this->formData($library, $work, withEdition: false));
+    }
+
+    public function update(Request $request, Library $library, Work $work)
+    {
+        $this->canEdit($library);
+        $data = $this->validated($request, $library, $work);
+        DB::transaction(function () use ($work, $data, $library) {
+            $work->fill($data['work'])->save();
+            $this->syncRelations($work, $library, $data);
+        });
+        Audit::log('work.updated', $work, ['title' => $work->title], $library->id);
+
+        return redirect()->route('works.show', [$library, $work])->with('status', __('app.saved'));
+    }
+
+    public function destroy(Library $library, Work $work)
+    {
+        $this->canEdit($library);
+        DB::transaction(function () use ($work) {
+            Copy::whereIn('edition_id', $work->editions()->pluck('id'))->delete();
+            $work->editions()->delete();
+            $work->delete();
+        });
+        Audit::log('work.deleted', $work, ['title' => $work->title], $library->id);
+
+        return redirect()->route('works.index', $library)->with('status', __('catalog.trashed_work'));
+    }
+
+    private function formData(Library $library, Work $work, bool $withEdition): array
+    {
+        $work->loadMissing(['contributions.person', 'categories', 'tags']);
+        $rows = $work->exists
+            ? $work->contributions->map(fn ($c) => ['name' => $c->person->name, 'role' => $c->role])->all()
+            : [['name' => '', 'role' => 'author']];
+
+        return [
+            'library' => $library,
+            'work' => $work,
+            'withEdition' => $withEdition,
+            'rows' => old('contributors', $rows),
+            'categories' => $library->categories()->orderBy('name')->get(),
+            'selectedCategories' => old('categories', $work->categories->pluck('id')->all()),
+            'tagsText' => old('tags', $work->tags->pluck('name')->implode(', ')),
+            'locations' => Location::paths($library->id),
+            'people' => $library->people()->orderBy('name')->pluck('name'),
+        ];
+    }
+
+    private function validated(Request $request, Library $library, ?Work $work): array
+    {
+        $rules = [
+            'title' => ['required', 'string', 'max:255'],
+            'original_title' => ['nullable', 'string', 'max:255'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'summary' => ['nullable', 'string', 'max:10000'],
+            'series' => ['nullable', 'string', 'max:255'],
+            'series_volume' => ['nullable', 'string', 'max:30'],
+            'language' => ['nullable', 'string', 'max:10'],
+            'contributors' => ['nullable', 'array', 'max:30'],
+            'contributors.*.name' => ['nullable', 'string', 'max:255'],
+            'contributors.*.role' => ['nullable', Rule::enum(ContributorRole::class)],
+            'categories' => ['nullable', 'array'],
+            'categories.*' => [Rule::exists('categories', 'id')->where('library_id', $library->id)],
+            'tags' => ['nullable', 'string', 'max:1000'],
+        ];
+        $hasEdition = ! $work && (collect(EditionController::FIELDS)->contains(fn ($f) => filled($request->input($f))) || $request->hasFile('cover'));
+        if (! $work) {
+            $rules += EditionController::rules($library, null);
+            $rules += [
+                'add_copy' => ['nullable', 'boolean'],
+                'location_id' => ['nullable', Rule::exists('locations', 'id')->where('library_id', $library->id)],
+                'condition' => ['nullable', Rule::in(Copy::CONDITIONS)],
+                'acquired_on' => ['nullable', 'date'],
+                'acquired_from' => ['nullable', 'string', 'max:255'],
+            ];
+        }
+        $v = $request->validate($rules);
+        $v = EditionController::normalize($v);
+
+        return [
+            'work' => collect($v)->only(['title', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language'])->map(fn ($x) => $x === '' ? null : $x)->all(),
+            'contributors' => collect($v['contributors'] ?? [])->filter(fn ($c) => filled($c['name'] ?? null))->values()->all(),
+            'categories' => $v['categories'] ?? [],
+            'tags' => collect(explode(',', (string) ($v['tags'] ?? '')))->map(fn ($t) => trim($t))->filter()->unique(fn ($t) => mb_strtolower($t))->take(30)->all(),
+            'edition' => $hasEdition ? collect($v)->only(EditionController::FIELDS)->map(fn ($x) => $x === '' ? null : $x)->all() : null,
+            'copy' => ['location_id' => $v['location_id'] ?? null, 'condition' => $v['condition'] ?? 'good', 'acquired_on' => $v['acquired_on'] ?? null, 'acquired_from' => $v['acquired_from'] ?? null],
+        ];
+    }
+
+    private function syncRelations(Work $work, Library $library, array $data): void
+    {
+        $work->contributions()->delete();
+        foreach ($data['contributors'] as $i => $c) {
+            $person = $library->people()->firstOrCreate(['name' => trim($c['name'])]);
+            $work->contributions()->create(['person_id' => $person->id, 'role' => $c['role'] ?: 'author', 'position' => $i]);
+        }
+        $work->categories()->sync($data['categories']);
+        $tagIds = collect($data['tags'])->map(fn ($name) => $library->tags()->firstOrCreate(['name' => $name])->id);
+        $work->tags()->sync($tagIds->all());
+    }
+}

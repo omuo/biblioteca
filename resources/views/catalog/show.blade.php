@@ -1,0 +1,80 @@
+@extends('layouts.app')
+@section('title', $work->title)
+@section('content')
+<p class="breadcrumb"><a href="{{ route('works.index', $library) }}">{{ $library->name }}</a></p>
+<x-page-header :title="$work->title">
+    <x-slot:badge>@if($work->pending) <span class="badge warn">{{ __('catalog.pending') }}</span>@endif</x-slot:badge>
+    <x-slot:actions>
+        @if ($canEdit)
+            <a class="btn secondary" href="{{ route('works.edit', [$library, $work]) }}">{{ __('app.edit') }}</a>
+            <form method="post" action="{{ route('works.destroy', [$library, $work]) }}" class="inline">@csrf @method('DELETE')<button class="outline-danger" type="submit">{{ __('app.delete') }}</button></form>
+        @endif
+    </x-slot:actions>
+</x-page-header>
+@if ($work->subtitle)<p class="lead">{{ $work->subtitle }}</p>@endif
+
+<div class="card">
+    <dl class="kv">
+        @foreach ($work->contributions->groupBy('role') as $role => $list)
+            <dt>{{ __('catalog.contributor_roles.'.$role) }}</dt><dd>{{ $list->pluck('person.name')->implode(', ') }}</dd>
+        @endforeach
+        @if ($work->original_title)<dt>{{ __('catalog.original_title') }}</dt><dd>{{ $work->original_title }}</dd>@endif
+        @if ($work->series)<dt>{{ __('catalog.series') }}</dt><dd>{{ $work->series }}@if($work->series_volume) · {{ $work->series_volume }}@endif</dd>@endif
+        @if ($work->language)<dt>{{ __('catalog.language') }}</dt><dd>{{ $work->language }}</dd>@endif
+        @if ($work->categories->isNotEmpty())<dt>{{ __('catalog.categories') }}</dt><dd>{{ $work->categories->pluck('name')->implode(', ') }}</dd>@endif
+        @if ($work->tags->isNotEmpty())<dt>{{ __('catalog.tags') }}</dt><dd>@foreach ($work->tags as $t)<span class="badge">{{ $t->name }}</span> @endforeach</dd>@endif
+    </dl>
+    @if ($work->summary)<h2>{{ __('catalog.summary') }}</h2><p>{!! nl2br(e($work->summary)) !!}</p>@endif
+</div>
+
+<h2>{{ __('catalog.editions') }}</h2>
+@forelse ($work->editions as $e)
+<div class="card edition">
+    <div class="edition-head">
+        @if ($e->cover_path)<img class="cover" src="{{ route('editions.cover', [$library, $e]) }}" alt="{{ __('catalog.cover') }}">@endif
+        <div>
+            <h3>{{ $e->label() }}</h3>
+            <dl class="kv">
+                @if ($e->isbn)<dt>ISBN</dt><dd>{{ $e->isbn }}</dd>@endif
+                @if ($e->place)<dt>{{ __('catalog.place') }}</dt><dd>{{ $e->place }}</dd>@endif
+                @if ($e->format)<dt>{{ __('catalog.format') }}</dt><dd>{{ $e->format }}</dd>@endif
+                @if ($e->pages)<dt>{{ __('catalog.pages') }}</dt><dd>{{ $e->pages }}</dd>@endif
+                @if ($e->dimensions)<dt>{{ __('catalog.dimensions') }}</dt><dd>{{ $e->dimensions }}</dd>@endif
+                @if ($e->notes)<dt>{{ __('catalog.notes') }}</dt><dd>{{ $e->notes }}</dd>@endif
+            </dl>
+            @if ($canEdit)
+                <p><a class="btn small secondary" href="{{ route('editions.edit', [$library, $work, $e]) }}">{{ __('app.edit') }}</a>
+                <form method="post" action="{{ route('editions.destroy', [$library, $work, $e]) }}" class="inline">@csrf @method('DELETE')<button class="small outline-danger" type="submit">{{ __('app.delete') }}</button></form></p>
+            @endif
+        </div>
+    </div>
+    <h3>{{ __('catalog.copies') }}</h3>
+    @forelse ($e->copies as $c)
+        <div class="list-row">
+            <div>
+                <strong>{{ $c->location_id ? ($locations[$c->location_id] ?? '—') : __('catalog.no_location') }}</strong>
+                <span class="badge">{{ __('catalog.conditions.'.$c->condition) }}</span>
+                @if ($c->acquired_on || $c->acquired_from)<div class="muted">{{ __('catalog.acquired') }}: {{ $c->acquired_on?->format('d/m/Y') }} {{ $c->acquired_from }}</div>@endif
+                @if ($c->notes)<div class="muted">{{ $c->notes }}</div>@endif
+            </div>
+            @if ($canEdit)
+            <details class="copy-edit"><summary class="btn small secondary">{{ __('app.edit') }}</summary>
+                <form method="post" action="{{ route('copies.update', [$library, $c]) }}">@csrf @method('PUT') @include('catalog._copy-fields', ['copy' => $c])<div class="form-actions"><button type="submit">{{ __('app.save') }}</button></div></form>
+                <form method="post" action="{{ route('copies.destroy', [$library, $c]) }}">@csrf @method('DELETE')<button class="small outline-danger" type="submit">{{ __('app.delete') }}</button></form>
+            </details>
+            @endif
+        </div>
+    @empty
+        <p class="muted">{{ __('catalog.no_copies') }}</p>
+    @endforelse
+    @if ($canEdit)
+        <details class="copy-edit"><summary class="btn small">{{ __('catalog.add_copy') }}</summary>
+            <form method="post" action="{{ route('copies.store', [$library, $e]) }}">@csrf @include('catalog._copy-fields', ['copy' => new \App\Models\Copy(['condition' => 'good'])])<div class="form-actions"><button type="submit">{{ __('catalog.add_copy') }}</button></div></form>
+        </details>
+    @endif
+</div>
+@empty
+    <div class="card"><p class="muted">{{ __('catalog.no_editions') }}</p></div>
+@endforelse
+@if ($canEdit)<p><a class="btn secondary" href="{{ route('editions.create', [$library, $work]) }}"><x-icon name="plus" />{{ __('catalog.add_edition') }}</a></p>@endif
+@endsection

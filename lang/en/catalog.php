@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Catalogue', 'add' => 'Add book', 'organize' => 'Locations and categories', 'library_page' => 'Members and settings',
+    'search_placeholder' => 'Title, author, ISBN, publisher…', 'all' => 'All', 'only_pending' => 'Only records pending cataloguing',
+    'empty' => 'This library has no books yet.', 'no_results' => 'No books match your search.',
+    'pending' => 'Pending cataloguing', 'copies_n' => '{0} No copies|{1} 1 copy|[2,*] :n copies',
+    'saved_work' => 'Book saved.', 'trashed_work' => 'Book moved to the trash.', 'trashed_edition' => 'Edition moved to the trash.', 'trashed_copy' => 'Copy moved to the trash.',
+    'restore' => 'Restore', 'restored' => 'Restored.', 'trash_empty' => 'The catalogue trash is empty.',
+    'edit_work' => 'Edit book', 'work_title' => 'Title', 'subtitle' => 'Subtitle', 'original_title' => 'Original title', 'series' => 'Series', 'series_volume' => 'Volume',
+    'language' => 'Language', 'language_hint' => 'Code or name, e.g. es, en, fr.', 'summary' => 'Summary', 'cancel' => 'Cancel',
+    'contributors' => 'Contributors', 'person_name' => 'Name', 'role' => 'Role', 'contributors_hint' => 'Author, translator, illustrator… Need more rows? Save and edit again.',
+    'contributor_roles' => ['author' => 'Author', 'translator' => 'Translator', 'illustrator' => 'Illustrator', 'editor' => 'Editor', 'photographer' => 'Photographer', 'other' => 'Other'],
+    'classification' => 'Classification', 'categories' => 'Categories', 'tags' => 'Tags', 'tags_hint' => 'Free-form, comma-separated.', 'no_categories' => 'No categories yet. Create them under “Locations and categories”.',
+    'first_edition' => 'Edition', 'first_edition_help' => 'If you leave this part empty, the book is saved as a basic record pending cataloguing, with no copy.',
+    'editions' => 'Editions', 'add_edition' => 'Add edition', 'edit_edition' => 'Edit edition', 'no_editions' => 'This book has no editions yet.', 'edition' => ['unnamed' => 'Edition without details'],
+    'publisher' => 'Publisher', 'place' => 'Place of publication', 'published' => 'Publication date', 'published_hint' => 'Year or date, e.g. 1999 or 1999-05.', 'edition_number' => 'Edition number',
+    'format' => 'Format', 'format_hint' => 'Hardcover, paperback…', 'pages' => 'Pages', 'dimensions' => 'Dimensions', 'notes' => 'Notes',
+    'cover' => 'Cover', 'cover_hint' => 'JPG, PNG or WebP, up to 3 MB. Stored on your hosting.', 'remove_cover' => 'Remove the cover',
+    'isbn_hint' => 'ISBN-10 or ISBN-13, with or without hyphens.', 'isbn_invalid' => 'The ISBN is not valid.', 'isbn_duplicate' => 'An edition with this ISBN already exists in the library.',
+    'copies' => 'Copies', 'add_copy' => 'Add copy', 'no_copies' => 'No copies.', 'i_have_copy' => 'I have a copy of this book', 'location' => 'Location', 'no_location' => 'No location',
+    'condition' => 'Condition', 'conditions' => ['new' => 'Like new', 'good' => 'Good', 'fair' => 'Fair', 'poor' => 'Poor'],
+    'acquired' => 'Acquired', 'acquired_on' => 'Acquisition date', 'acquired_from' => 'Source',
+    'locations' => 'Locations', 'locations_help' => 'Organise them in levels: home › room › furniture › shelf.', 'no_locations' => 'No locations yet.',
+    'add_location' => 'Add location', 'location_example' => 'Living room, Shelf 1…', 'inside' => 'Inside', 'top_level' => '(top level)',
+    'location_cycle' => 'A location cannot be inside itself.', 'location_in_use' => 'Cannot delete: it has locations inside or copies assigned.',
+    'add_category' => 'Add category',
+];

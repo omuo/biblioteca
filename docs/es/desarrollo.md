@@ -16,6 +16,9 @@ php artisan test          # usa SQLite en memoria
 - Idioma de las vistas: claves en `lang/{es,en}/app.php`.
 - Sin Node: CSS en `public/css/app.css`; sin JS por ahora (la CSP lo bloquea salvo ficheros propios; el escáner de ISBN tendrá su script en `public/js`).
 
+## Modelo de datos (fase 2, catálogo)
+`works` (obra) → `editions` (edición, ISBN-13 normalizado, portada en `storage/app/private/covers/{library_id}`) → `copies` (ejemplar, con `location_id`). Además `people` + `contributions` (colaboradores con función), `categories`, `tags`, `category_work`, `tag_work` y `locations` (jerarquía con `parent_id`). Todas llevan `library_id`; las rutas `/bibliotecas/{library}/…` usan `scopeBindings()` para que un registro de otra biblioteca dé 404. Las obras, ediciones y ejemplares usan papelera (`/bibliotecas/{library}/papelera`). Las portadas se sirven por una ruta autenticada, no desde `public/`.
+
 ## Pendiente / decisiones abiertas
 - Licencia (no comercial) por decidir; no hay fichero `LICENSE`.
 - Datos de ejemplo ficticios opcionales: se añadirán con el catálogo.
