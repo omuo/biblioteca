@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'save' => 'Guardar', 'saved' => 'Cambios guardados.', 'edit' => 'Editar', 'delete' => 'Eliminar', 'search' => 'Buscar…',
+    'must_change_password' => 'Debes cambiar tu contraseña antes de continuar.',
+    'nav' => ['home' => 'Inicio', 'users' => 'Usuarios', 'libraries' => 'Bibliotecas', 'audit' => 'Auditoría', 'trash' => 'Papelera', 'settings' => 'Ajustes', 'profile' => 'Perfil', 'logout' => 'Salir'],
+    'fields' => ['name' => 'Nombre', 'email' => 'Correo electrónico', 'password' => 'Contraseña', 'password_confirmation' => 'Repite la contraseña', 'description' => 'Descripción'],
+    'roles' => ['super_admin' => 'Administrador general', 'admin' => 'Administrador de biblioteca', 'editor' => 'Editor', 'reader' => 'Lector'],
+    'login' => ['title' => 'Entrar', 'submit' => 'Entrar', 'forgot' => '¿Has olvidado la contraseña?'],
+    'password' => [
+        'rules' => 'Mínimo :min caracteres, con letras y números.',
+        'forgot_title' => 'Recuperar contraseña', 'forgot_help' => 'Te enviaremos un enlace si la cuenta existe y el correo está configurado.',
+        'send_link' => 'Enviar enlace', 'link_sent' => 'Si la cuenta existe, recibirás un correo con el enlace.',
+        'reset_title' => 'Nueva contraseña', 'reset_submit' => 'Cambiar contraseña', 'reset_done' => 'Contraseña cambiada. Ya puedes entrar.',
+        'reset_invalid' => 'El enlace no es válido o ha caducado.',
+    ],
+    'twofactor' => [
+        'title' => 'Verificación en dos pasos', 'challenge_help' => 'Introduce el código de tu aplicación de autenticación o un código de recuperación.',
+        'code' => 'Código', 'verify' => 'Verificar', 'invalid' => 'Código incorrecto.',
+        'setup_title' => 'Activa la verificación en dos pasos', 'setup_help' => 'Escanea el código QR con una aplicación de autenticación (TOTP) e introduce el código de 6 dígitos.',
+        'manual' => 'O introduce esta clave a mano:', 'enable' => 'Activar',
+        'codes_title' => 'Códigos de recuperación', 'codes_help' => 'Guárdalos en un lugar seguro. Cada código sirve una sola vez y no se volverán a mostrar.', 'codes_saved' => 'Los he guardado',
+    ],
+    'profile' => [
+        'locale' => 'Idioma de la interfaz', 'security' => 'Seguridad', 'change_password' => 'Cambiar contraseña', 'current_password' => 'Contraseña actual',
+        'confirm_password' => 'Confirma tu contraseña', 'totp_on' => 'Verificación en dos pasos activada.', 'totp_off' => 'Verificación en dos pasos no activada.',
+        'codes_left' => 'Códigos de recuperación disponibles: :n.', 'regenerate_codes' => 'Generar nuevos códigos',
+    ],
+    'dashboard' => ['hello' => 'Hola, :name', 'libraries' => 'Tus bibliotecas', 'none' => 'Todavía no perteneces a ninguna biblioteca. Pide acceso a un administrador.'],
+    'library' => ['catalog_soon' => 'El catálogo estará disponible en la fase 2.', 'no_catalog_access' => 'No eres miembro de esta biblioteca: puedes gestionar sus miembros, pero no ves su catálogo.'],
+    'libraries' => ['new' => 'Nueva biblioteca'],
+    'members' => [
+        'title' => 'Miembros', 'role' => 'Rol', 'add' => 'Añadir miembro', 'remove' => 'Quitar', 'existing_email' => 'Correo de una cuenta existente',
+        'not_found' => 'No existe ninguna cuenta activa con ese correo.', 'already' => 'Esa cuenta ya es miembro.', 'last_admin' => 'La biblioteca debe conservar al menos un administrador.',
+    ],
+    'users' => [
+        'new' => 'Nuevo usuario', 'inactive' => 'inactivo', 'active' => 'Cuenta activa', 'invite' => 'Enviar invitación por correo (la persona elige su contraseña)',
+        'temp_password' => 'Contraseña temporal', 'temp_password_help' => 'Obligatoria si no envías invitación. Deberá cambiarla al entrar.',
+        'invited' => 'Cuenta creada e invitación enviada.', 'invite_failed' => 'Cuenta creada, pero no se pudo enviar la invitación. Revisa el SMTP.',
+        'last_admin' => 'No puedes desactivar ni quitar el rol al último administrador general.', 'cannot_delete' => 'No puedes eliminar tu propia cuenta ni al último administrador general.',
+        'delete' => 'Mover a la papelera', 'reset_totp' => 'Restablecer verificación en dos pasos',
+        'reset_totp_help' => 'Borra el secreto y los códigos de recuperación. La persona deberá configurarlo de nuevo al entrar. Queda registrado en la auditoría.',
+        'reason' => 'Motivo (se guarda en la auditoría)', 'totp_reset_done' => 'Verificación restablecida.',
+    ],
+    'trash' => ['moved' => 'Movido a la papelera.', 'restored' => 'Restaurado.', 'restore' => 'Restaurar', 'deleted_at' => 'eliminado el :date'],
+    'audit' => ['filter' => 'Filtrar por acción (p. ej. auth, user)', 'when' => 'Fecha', 'who' => 'Quién', 'action' => 'Acción', 'detail' => 'Detalle'],
+    'settings' => [
+        'smtp' => 'Correo (SMTP)', 'host' => 'Servidor', 'port' => 'Puerto', 'scheme' => 'Cifrado', 'username' => 'Usuario', 'password' => 'Contraseña',
+        'password_kept' => 'Déjalo vacío para conservar la actual.', 'from_address' => 'Remitente', 'from_name' => 'Nombre del remitente',
+        'security' => 'Seguridad', 'totp_readers' => 'Exigir verificación en dos pasos también a quienes solo son lectores',
+        'test' => 'Enviar correo de prueba', 'test_help' => 'Envía un mensaje de prueba a tu propio correo.', 'test_sent' => 'Correo de prueba enviado.',
+        'test_failed' => 'No se pudo enviar el correo. Revisa la configuración (detalles en storage/logs).', 'test_subject' => 'Prueba de correo', 'test_body' => 'El correo SMTP funciona.',
+    ],
+    'install' => [
+        'title' => 'Instalación', 'requirements' => 'Requisitos', 'requirements_failed' => 'Faltan requisitos del servidor; corrígelos y recarga.',
+        'site' => 'Sitio', 'app_url' => 'URL de la aplicación (https://…)', 'database' => 'Base de datos',
+        'database_help' => 'Crea antes la base de datos y el usuario en cPanel (MariaDB, utf8mb4).',
+        'db_host' => 'Servidor', 'db_port' => 'Puerto', 'db_name' => 'Nombre de la base de datos', 'db_user' => 'Usuario', 'db_password' => 'Contraseña',
+        'admin' => 'Cuenta de administrador general', 'submit' => 'Instalar',
+        'db_failed' => 'No se pudo conectar con la base de datos. Revisa los datos.', 'db_not_empty' => 'La base de datos ya contiene tablas. Usa una vacía.',
+        'failed' => 'La instalación ha fallado y se ha revertido el bloqueo. Revisa storage/logs.', 'done' => 'Instalación completada. Entra con la cuenta que has creado; se te pedirá configurar la verificación en dos pasos.',
+    ],
+];

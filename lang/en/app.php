@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'save' => 'Save', 'saved' => 'Changes saved.', 'edit' => 'Edit', 'delete' => 'Delete', 'search' => 'Search…',
+    'must_change_password' => 'You must change your password before continuing.',
+    'nav' => ['home' => 'Home', 'users' => 'Users', 'libraries' => 'Libraries', 'audit' => 'Audit log', 'trash' => 'Trash', 'settings' => 'Settings', 'profile' => 'Profile', 'logout' => 'Log out'],
+    'fields' => ['name' => 'Name', 'email' => 'Email', 'password' => 'Password', 'password_confirmation' => 'Repeat password', 'description' => 'Description'],
+    'roles' => ['super_admin' => 'General administrator', 'admin' => 'Library administrator', 'editor' => 'Editor', 'reader' => 'Reader'],
+    'login' => ['title' => 'Log in', 'submit' => 'Log in', 'forgot' => 'Forgot your password?'],
+    'password' => [
+        'rules' => 'At least :min characters, with letters and numbers.',
+        'forgot_title' => 'Recover password', 'forgot_help' => 'We will email you a link if the account exists and mail is configured.',
+        'send_link' => 'Send link', 'link_sent' => 'If the account exists, you will receive an email with the link.',
+        'reset_title' => 'New password', 'reset_submit' => 'Change password', 'reset_done' => 'Password changed. You can log in now.',
+        'reset_invalid' => 'The link is invalid or has expired.',
+    ],
+    'twofactor' => [
+        'title' => 'Two-step verification', 'challenge_help' => 'Enter the code from your authenticator app or a recovery code.',
+        'code' => 'Code', 'verify' => 'Verify', 'invalid' => 'Invalid code.',
+        'setup_title' => 'Enable two-step verification', 'setup_help' => 'Scan the QR code with an authenticator (TOTP) app and enter the 6-digit code.',
+        'manual' => 'Or enter this key manually:', 'enable' => 'Enable',
+        'codes_title' => 'Recovery codes', 'codes_help' => 'Store them somewhere safe. Each code works once and will not be shown again.', 'codes_saved' => 'I have saved them',
+    ],
+    'profile' => [
+        'locale' => 'Interface language', 'security' => 'Security', 'change_password' => 'Change password', 'current_password' => 'Current password',
+        'confirm_password' => 'Confirm your password', 'totp_on' => 'Two-step verification is enabled.', 'totp_off' => 'Two-step verification is not enabled.',
+        'codes_left' => 'Recovery codes left: :n.', 'regenerate_codes' => 'Generate new codes',
+    ],
+    'dashboard' => ['hello' => 'Hello, :name', 'libraries' => 'Your libraries', 'none' => 'You do not belong to any library yet. Ask an administrator for access.'],
+    'library' => ['catalog_soon' => 'The catalogue will arrive in phase 2.', 'no_catalog_access' => 'You are not a member of this library: you can manage its members but cannot see its catalogue.'],
+    'libraries' => ['new' => 'New library'],
+    'members' => [
+        'title' => 'Members', 'role' => 'Role', 'add' => 'Add member', 'remove' => 'Remove', 'existing_email' => 'Email of an existing account',
+        'not_found' => 'There is no active account with that email.', 'already' => 'That account is already a member.', 'last_admin' => 'The library must keep at least one administrator.',
+    ],
+    'users' => [
+        'new' => 'New user', 'inactive' => 'inactive', 'active' => 'Active account', 'invite' => 'Send an email invitation (the person chooses their password)',
+        'temp_password' => 'Temporary password', 'temp_password_help' => 'Required if you do not send an invitation. It must be changed at first login.',
+        'invited' => 'Account created and invitation sent.', 'invite_failed' => 'Account created, but the invitation could not be sent. Check SMTP.',
+        'last_admin' => 'You cannot deactivate or demote the last general administrator.', 'cannot_delete' => 'You cannot delete your own account or the last general administrator.',
+        'delete' => 'Move to trash', 'reset_totp' => 'Reset two-step verification',
+        'reset_totp_help' => 'Removes the secret and recovery codes. The person must set it up again at next login. This is recorded in the audit log.',
+        'reason' => 'Reason (stored in the audit log)', 'totp_reset_done' => 'Verification reset.',
+    ],
+    'trash' => ['moved' => 'Moved to trash.', 'restored' => 'Restored.', 'restore' => 'Restore', 'deleted_at' => 'deleted on :date'],
+    'audit' => ['filter' => 'Filter by action (e.g. auth, user)', 'when' => 'Date', 'who' => 'Who', 'action' => 'Action', 'detail' => 'Detail'],
+    'settings' => [
+        'smtp' => 'Email (SMTP)', 'host' => 'Host', 'port' => 'Port', 'scheme' => 'Encryption', 'username' => 'Username', 'password' => 'Password',
+        'password_kept' => 'Leave empty to keep the current one.', 'from_address' => 'Sender address', 'from_name' => 'Sender name',
+        'security' => 'Security', 'totp_readers' => 'Also require two-step verification for people who are only readers',
+        'test' => 'Send test email', 'test_help' => 'Sends a test message to your own address.', 'test_sent' => 'Test email sent.',
+        'test_failed' => 'The email could not be sent. Check the settings (details in storage/logs).', 'test_subject' => 'Email test', 'test_body' => 'SMTP email works.',
+    ],
+    'install' => [
+        'title' => 'Installation', 'requirements' => 'Requirements', 'requirements_failed' => 'Server requirements are missing; fix them and reload.',
+        'site' => 'Site', 'app_url' => 'Application URL (https://…)', 'database' => 'Database',
+        'database_help' => 'Create the database and user in cPanel first (MariaDB, utf8mb4).',
+        'db_host' => 'Host', 'db_port' => 'Port', 'db_name' => 'Database name', 'db_user' => 'Username', 'db_password' => 'Password',
+        'admin' => 'General administrator account', 'submit' => 'Install',
+        'db_failed' => 'Could not connect to the database. Check the details.', 'db_not_empty' => 'The database already contains tables. Use an empty one.',
+        'failed' => 'Installation failed and the lock was rolled back. Check storage/logs.', 'done' => 'Installation complete. Log in with the account you created; you will be asked to set up two-step verification.',
+    ],
+];

@@ -1,0 +1,25 @@
+:root{--bg:#f6f4ef;--fg:#222;--muted:#666;--card:#fff;--line:#ddd8cc;--accent:#7a3b1e;--accent-fg:#fff;--danger:#a11d1d;--ok:#1d6b34}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:.6rem 1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+header.top .brand{font-weight:700;text-decoration:none}
+header.top nav{display:flex;gap:.9rem;flex-wrap:wrap;flex:1}
+header.top form{display:inline}
+main{max-width:60rem;margin:1.5rem auto;padding:0 1rem}
+main.narrow{max-width:28rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.2rem;margin-bottom:1.2rem}
+h1{font-size:1.5rem;margin:.2rem 0 1rem}h2{font-size:1.15rem;margin-top:0}
+label{display:block;font-weight:600;margin:.8rem 0 .2rem}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],select,textarea{width:100%;padding:.5rem;border:1px solid #bbb;border-radius:6px;font:inherit;background:#fff}
+label.check{font-weight:400;display:flex;gap:.5rem;align-items:center}
+button,.btn{display:inline-block;background:var(--accent);color:var(--accent-fg);border:0;border-radius:6px;padding:.5rem 1rem;font:inherit;cursor:pointer;text-decoration:none;margin-top:1rem}
+button.link{background:none;color:var(--accent);padding:0;margin:0;text-decoration:underline}
+button.danger{background:var(--danger)}button.secondary,.btn.secondary{background:#e8e2d4;color:var(--fg)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.flash{padding:.7rem 1rem;border-radius:6px;margin-bottom:1rem}.flash.ok{background:#e3f3e8;color:var(--ok)}.flash.warn{background:#fff3d6}
+.error{color:var(--danger);font-size:.9rem;margin:.2rem 0 0}.muted{color:var(--muted);font-size:.9rem}
+.badge{background:#e8e2d4;border-radius:4px;padding:0 .4rem;font-size:.8rem}
+.codes{font-family:ui-monospace,monospace;columns:2;font-size:1.1rem}
+.qr svg{max-width:220px;height:auto}.secret{font-family:ui-monospace,monospace;word-break:break-all}
+.ok-text{color:var(--ok)}.bad-text{color:var(--danger)}.inline{display:inline}.right{float:right}
