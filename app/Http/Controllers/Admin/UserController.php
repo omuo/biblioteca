@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\MailSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -67,10 +68,11 @@ class UserController extends Controller
             } catch (Throwable $e) {
                 report($e);
                 $status = null;
+                $detail = ' ['.MailSettings::describe($e).']';
             }
             if ($status !== Password::RESET_LINK_SENT) {
                 // La cuenta ya existe; el administrador puede reintentar o dar una contraseña temporal.
-                return redirect()->route('admin.users.edit', $user)->withErrors(['invite' => __('app.users.invite_failed')]);
+                return redirect()->route('admin.users.edit', $user)->withErrors(['invite' => __('app.users.invite_failed').($detail ?? '')]);
             }
             $msg = __('app.users.invited');
         }
@@ -127,9 +129,10 @@ class UserController extends Controller
         } catch (Throwable $e) {
             report($e);
             $status = null;
+            $detail = ' ['.MailSettings::describe($e).']';
         }
         if ($status !== Password::RESET_LINK_SENT) {
-            return back()->withErrors(['invite' => __('app.users.invite_failed')]);
+            return back()->withErrors(['invite' => __('app.users.invite_failed').($detail ?? '')]);
         }
         Audit::log('user.invited', $user);
 

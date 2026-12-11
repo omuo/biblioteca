@@ -8,6 +8,39 @@ use Throwable;
 
 class MailSettings
 {
+    /** Longitud de la contraseña guardada (para detectar autorrelleno del navegador), o null. */
+    public static function storedPasswordLength(): ?int
+    {
+        try {
+            $p = Setting::get('mail_password');
+
+            return $p ? mb_strlen(Crypt::decryptString($p)) : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /** Mensaje de error legible (solo para administradores), sin la contraseña SMTP. */
+    public static function describe(Throwable $e): string
+    {
+        $msg = $e::class.': '.$e->getMessage();
+        $password = config('mail.mailers.smtp.password');
+        if ($password) {
+            $msg = str_replace($password, '***', $msg);
+        }
+
+        return mb_substr(trim(preg_replace('/\s+/', ' ', $msg)), 0, 600);
+    }
+
+    /** Resumen de lo que se está usando realmente, para el diagnóstico. */
+    public static function summary(): string
+    {
+        $c = config('mail.mailers.smtp');
+
+        return sprintf('%s:%s (%s) · usuario «%s» · contraseña de %d caracteres',
+            $c['host'] ?? '?', $c['port'] ?? '?', $c['scheme'] ?? 'smtp', $c['username'] ?? '', mb_strlen((string) ($c['password'] ?? '')));
+    }
+
     /** Aplica a la configuración de Laravel el SMTP guardado desde el panel. */
     public static function apply(): void
     {
