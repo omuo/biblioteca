@@ -25,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [SecurityHeaders::class], prepend: [EnsureInstalled::class]);
         // SetLocale necesita la sesión iniciada y el usuario resuelto.
         $middleware->web(append: [SetLocale::class]);
+        // Las contraseñas pueden llevar espacios en los extremos: no se recortan.
+        $middleware->trimStrings(except: ['password', 'password_confirmation', 'current_password', 'mail_password', 'db_password']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->alias([
             'totp' => RequireTotp::class,

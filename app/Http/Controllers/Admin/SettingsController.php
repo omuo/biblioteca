@@ -33,7 +33,7 @@ class SettingsController extends Controller
             'mail_port' => ['nullable', 'integer', 'between:1,65535'],
             'mail_scheme' => ['required', Rule::in(['smtp', 'smtps'])],
             'mail_username' => ['nullable', 'string', 'max:255'],
-            'mail_password' => ['nullable', 'string', 'max:255'],
+            'mail_password' => ['nullable', 'string', 'max:1024'],
             'mail_from_address' => ['nullable', 'email', 'max:255'],
             'mail_from_name' => ['nullable', 'string', 'max:255'],
         ]);
