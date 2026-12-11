@@ -1,7 +1,7 @@
 # Instalación y despliegue (BanaHosting / cPanel)
 
 ## Requisitos
-PHP 8.3 o superior (probado con 8.3; objetivo 8.4), extensiones `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, `curl`; MariaDB 10.3+ (objetivo 11.4) en `utf8mb4`; Composer 2.
+PHP 8.4 (el código funciona en 8.3, pero las herramientas de test exigen 8.4), extensiones `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, `curl`; MariaDB 10.3+ (objetivo 11.4) en `utf8mb4`; Composer 2.
 
 > Comprueba que el **PHP asignado al sitio web** (cPanel → «Seleccionar versión de PHP») tiene la misma versión y extensiones que el PHP de la terminal. El asistente muestra una lista de comprobaciones.
 
