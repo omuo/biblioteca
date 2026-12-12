@@ -34,4 +34,5 @@ return [
     'import_done' => 'Imported: :n. Skipped: :s.', 'import_link' => 'Add by ISBN',
     'export_link' => 'Export', 'export_title' => 'Export the catalogue', 'export_help' => 'Download a ZIP with several CSV files (works, editions, copies, people, categories, tags and locations) linked by identifiers. They open fine in Excel. Cover images are not included.',
     'delimiter' => 'Field separator', 'delimiter_semicolon' => 'Semicolon (Excel in Spanish)', 'delimiter_comma' => 'Comma (international standard)', 'export_download' => 'Download ZIP', 'export_no_zip' => 'This server does not have the PHP ZIP extension enabled.',
+    'lookup_notes' => 'Source responses:',
 ];

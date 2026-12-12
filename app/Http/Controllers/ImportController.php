@@ -61,7 +61,7 @@ class ImportController extends CatalogController
             $found = $lookup->find($key);
             $rows[] = $found
                 ? array_merge(['isbn' => $key, 'status' => 'found'], $found, ['authors' => implode(', ', $found['authors'] ?? [])])
-                : ['isbn' => $key, 'status' => 'notfound'];
+                : ['isbn' => $key, 'status' => 'notfound', 'notes' => $lookup->notes];
         }
 
         return view('catalog.import-preview', [

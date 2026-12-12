@@ -18,6 +18,10 @@
     <x-field name="mail_password" type="password" :label="__('app.settings.password')" :hint="$s['has_password'] ? __('app.settings.password_kept').' '.__('app.settings.password_length', ['n' => $s['password_length']]) : null" autocomplete="new-password" data-lpignore="true" data-1p-ignore />
     <x-field name="mail_from_address" type="email" :label="__('app.settings.from_address')" :value="$s['from_address']" />
     <x-field name="mail_from_name" :label="__('app.settings.from_name')" :value="$s['from_name']" />
+    <h2 class="section-title">{{ __('app.settings.books') }}</h2>
+    <p class="muted">{{ __('app.settings.books_help') }}</p>
+    <x-field name="google_books_key" :label="__('app.settings.google_key')" :hint="$s['has_google_key'] ? __('app.settings.google_key_set') : null" autocomplete="off" data-lpignore="true" data-1p-ignore />
+    @if ($s['has_google_key'])<x-check name="clear_google_key" :label="__('app.settings.google_key_clear')" :checked="false" />@endif
     <h2 class="section-title">{{ __('app.settings.security') }}</h2>
     <x-check name="totp_required_readers" :label="__('app.settings.totp_readers')" :checked="$s['totp_required_readers']" />
     <div class="form-actions"><button type="submit">{{ __('app.save') }}</button></div>
@@ -27,5 +31,10 @@
     <p>{{ __('app.settings.test_help') }}</p>
     @error('mail')<div class="error">{{ $message }}</div>@enderror
     <div class="form-actions"><button type="submit" class="secondary">{{ __('app.settings.test') }}</button></div>
+</form>
+<form method="post" action="{{ route('admin.settings.test-isbn') }}" class="card">
+    @csrf
+    <p>{{ __('app.settings.isbn_test_help') }}</p>
+    <div class="form-actions"><button type="submit" class="secondary">{{ __('app.settings.isbn_test') }}</button></div>
 </form>
 @endsection
