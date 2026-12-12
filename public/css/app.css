@@ -199,3 +199,31 @@ h1 .btn.right{float:right;font-size:.9rem}
 h1{font-size:1.65rem;line-height:1.25;margin:0 0 1.25rem}
 /* Tablas antiguas dentro de una tarjeta: desplazamiento horizontal en pantallas pequeñas. */
 .card>table{display:block;overflow-x:auto;max-width:100%}
+
+/* ---------- Catálogo ---------- */
+.filter-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0 1rem}
+.filter-row label{margin-top:.3rem}
+@media (max-width:40rem){.filter-row{grid-template-columns:1fr}.toolbar{flex-direction:column}}
+.book-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1rem;margin-bottom:1.25rem}
+.book{display:flex;gap:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem;text-decoration:none;color:var(--fg);box-shadow:var(--shadow)}
+.book:hover{border-color:var(--accent);color:var(--fg)}
+.book img,.book .no-cover{width:4rem;height:5.8rem;object-fit:cover;border-radius:4px;flex:none;background:var(--accent-soft)}
+.book .no-cover{display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.book .no-cover svg{width:1.6rem;height:1.6rem}
+.book-info{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.book-info strong{line-height:1.3}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.edition h3{margin:.2rem 0 .6rem;font-size:1.05rem}
+.edition-head{display:flex;gap:1.2rem;align-items:flex-start;margin-bottom:.5rem}
+.edition-head .cover{width:6.5rem;border-radius:6px;box-shadow:var(--shadow);flex:none}
+.contrib-row{display:grid;grid-template-columns:1fr 12rem;gap:.6rem;margin-bottom:.5rem}
+@media (max-width:40rem){.contrib-row{grid-template-columns:1fr}.edition-head{flex-direction:column}}
+.checks{display:flex;flex-wrap:wrap;gap:0 1.4rem}
+.copy-edit{margin-top:.5rem}
+.copy-edit summary{list-style:none;cursor:pointer;display:inline-flex}
+.copy-edit[open]{flex-basis:100%;width:100%}
+.copy-edit form{margin-top:.6rem}
+.list-row:has(.copy-edit[open]){flex-wrap:wrap}
+.add-loc{display:grid;grid-template-columns:1fr 1fr auto;gap:.8rem;align-items:end}
+.add-loc label{margin-top:0}
+@media (max-width:40rem){.add-loc{grid-template-columns:1fr}}

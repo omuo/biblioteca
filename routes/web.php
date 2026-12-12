@@ -2,12 +2,17 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogTrashController;
+use App\Http\Controllers\CopyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EditionController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\OrganizeController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
 
 // Asistente de instalación (se bloquea solo al terminar: ver EnsureInstalled).
@@ -54,6 +59,40 @@ Route::middleware(['auth', 'totp'])->group(function () {
         Route::put('/bibliotecas/{library}/miembros/{user}', [LibraryController::class, 'updateMember'])->name('libraries.members.update');
         Route::delete('/bibliotecas/{library}/miembros/{user}', [LibraryController::class, 'removeMember'])->name('libraries.members.remove');
         Route::get('/bibliotecas/{library}/auditoria', [LibraryController::class, 'audit'])->name('libraries.audit');
+
+        // Catálogo (fase 2). Los parámetros se resuelven a través de la biblioteca de la ruta (scopeBindings),
+        // de modo que nunca se puede abrir un registro de otra biblioteca.
+        Route::prefix('bibliotecas/{library}')->scopeBindings()->group(function () {
+            Route::get('catalogo', [WorkController::class, 'index'])->name('works.index');
+            Route::get('catalogo/nueva', [WorkController::class, 'create'])->name('works.create');
+            Route::post('catalogo', [WorkController::class, 'store'])->name('works.store');
+            Route::get('catalogo/{work}', [WorkController::class, 'show'])->name('works.show');
+            Route::get('catalogo/{work}/editar', [WorkController::class, 'edit'])->name('works.edit');
+            Route::put('catalogo/{work}', [WorkController::class, 'update'])->name('works.update');
+            Route::delete('catalogo/{work}', [WorkController::class, 'destroy'])->name('works.destroy');
+
+            Route::get('catalogo/{work}/ediciones/nueva', [EditionController::class, 'create'])->name('editions.create');
+            Route::post('catalogo/{work}/ediciones', [EditionController::class, 'store'])->name('editions.store');
+            Route::get('catalogo/{work}/ediciones/{edition}/editar', [EditionController::class, 'edit'])->name('editions.edit');
+            Route::put('catalogo/{work}/ediciones/{edition}', [EditionController::class, 'update'])->name('editions.update');
+            Route::delete('catalogo/{work}/ediciones/{edition}', [EditionController::class, 'destroy'])->name('editions.destroy');
+            Route::get('portadas/{edition}', [EditionController::class, 'cover'])->name('editions.cover');
+
+            Route::post('ediciones/{edition}/ejemplares', [CopyController::class, 'store'])->name('copies.store');
+            Route::put('ejemplares/{copy}', [CopyController::class, 'update'])->name('copies.update');
+            Route::delete('ejemplares/{copy}', [CopyController::class, 'destroy'])->name('copies.destroy');
+
+            Route::get('organizar', [OrganizeController::class, 'index'])->name('organize');
+            Route::post('ubicaciones', [OrganizeController::class, 'storeLocation'])->name('locations.store');
+            Route::put('ubicaciones/{location}', [OrganizeController::class, 'updateLocation'])->name('locations.update');
+            Route::delete('ubicaciones/{location}', [OrganizeController::class, 'destroyLocation'])->name('locations.destroy');
+            Route::post('categorias', [OrganizeController::class, 'storeCategory'])->name('categories.store');
+            Route::delete('categorias/{category}', [OrganizeController::class, 'destroyCategory'])->name('categories.destroy');
+
+            Route::get('papelera', [CatalogTrashController::class, 'index'])->name('catalog.trash');
+            Route::post('papelera/obras/{id}', [CatalogTrashController::class, 'restoreWork'])->name('catalog.trash.work');
+            Route::post('papelera/ediciones/{id}', [CatalogTrashController::class, 'restoreEdition'])->name('catalog.trash.edition');
+        });
 
         Route::prefix('admin')->name('admin.')->middleware('super')->group(function () {
             Route::resource('users', Admin\UserController::class)->except('show')->parameters(['users' => 'user']);

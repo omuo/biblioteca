@@ -5,7 +5,7 @@
 @if ($library->description)<p>{{ $library->description }}</p>@endif
 <div class="card">
     @if ($role)
-        <p class="muted">{{ __('app.library.catalog_soon') }}</p>
+        <p><a class="btn" href="{{ route('works.index', $library) }}"><x-icon name="book" />{{ __('catalog.title') }}</a></p>
     @else
         <p class="muted">{{ __('app.library.no_catalog_access') }}</p>
     @endif
