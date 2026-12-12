@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+
+    // Opcional: sin clave, Google Books limita las consultas diarias (si se agotan se usa Open Library).
+    'google_books' => ['key' => env('GOOGLE_BOOKS_API_KEY')],
+
 ];

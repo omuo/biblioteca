@@ -25,4 +25,11 @@ return [
     'add_location' => 'Añadir ubicación', 'location_example' => 'Salón, Estantería 1…', 'inside' => 'Dentro de', 'top_level' => '(nivel superior)',
     'location_cycle' => 'Una ubicación no puede estar dentro de sí misma.', 'location_in_use' => 'No se puede eliminar: tiene ubicaciones dentro o ejemplares asignados.',
     'add_category' => 'Añadir categoría',
+    'import_title' => 'Añadir por ISBN', 'import_help' => 'Escribe un ISBN, escanea el código de barras con la cámara o pega una lista (hasta :max por vez). Verás una vista previa antes de guardar nada.',
+    'isbn_list' => 'ISBN (uno por línea)', 'isbn_list_hint' => 'Con o sin guiones. También puedes pegar varios separados por comas o espacios.', 'search_isbns' => 'Buscar datos',
+    'scan_start' => 'Escanear con la cámara', 'scan_stop' => 'Dejar de escanear', 'scan_scanning' => 'Apunta la cámara al código de barras del libro.', 'scan_added' => 'Añadido:', 'scan_denied' => 'No se pudo usar la cámara. Revisa el permiso del navegador.', 'scan_unsupported' => 'Este navegador no puede escanear.',
+    'preview_title' => 'Vista previa', 'preview_help' => 'Revisa y corrige los datos. Solo se guardan los libros marcados.', 'import_skipped' => 'Solo se procesan :n ISBN por vez; el resto quedó sin procesar. Vuelve a pegarlos después.',
+    'found_in' => 'Encontrado en :source', 'not_found' => 'No encontrado', 'not_found_help' => 'Si lo marcas, se creará una ficha básica pendiente de catalogar, sin ejemplar.',
+    'duplicate' => 'Ya existe', 'duplicate_help' => 'no se creará otra edición.', 'authors_comma' => 'Autores (separados por comas)', 'copies_location' => 'Ubicación de los ejemplares nuevos', 'confirm_import' => 'Guardar los marcados',
+    'import_done' => 'Importados: :n. Omitidos: :s.', 'import_link' => 'Añadir por ISBN',
 ];
