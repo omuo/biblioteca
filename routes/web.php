@@ -7,6 +7,7 @@ use App\Http\Controllers\CopyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EditionController;
 use App\Http\Controllers\InstallController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\OrganizeController;
 use App\Http\Controllers\PasswordResetController;
@@ -64,6 +65,9 @@ Route::middleware(['auth', 'totp'])->group(function () {
         // de modo que nunca se puede abrir un registro de otra biblioteca.
         Route::prefix('bibliotecas/{library}')->scopeBindings()->group(function () {
             Route::get('catalogo', [WorkController::class, 'index'])->name('works.index');
+            Route::get('catalogo/importar', [ImportController::class, 'form'])->name('import');
+            Route::post('catalogo/importar', [ImportController::class, 'preview'])->name('import.preview');
+            Route::post('catalogo/importar/guardar', [ImportController::class, 'store'])->name('import.store');
             Route::get('catalogo/nueva', [WorkController::class, 'create'])->name('works.create');
             Route::post('catalogo', [WorkController::class, 'store'])->name('works.store');
             Route::get('catalogo/{work}', [WorkController::class, 'show'])->name('works.show');

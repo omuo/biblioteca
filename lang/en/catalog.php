@@ -25,4 +25,11 @@ return [
     'add_location' => 'Add location', 'location_example' => 'Living room, Shelf 1…', 'inside' => 'Inside', 'top_level' => '(top level)',
     'location_cycle' => 'A location cannot be inside itself.', 'location_in_use' => 'Cannot delete: it has locations inside or copies assigned.',
     'add_category' => 'Add category',
+    'import_title' => 'Add by ISBN', 'import_help' => 'Type an ISBN, scan the barcode with the camera or paste a list (up to :max at a time). You will see a preview before anything is saved.',
+    'isbn_list' => 'ISBN (one per line)', 'isbn_list_hint' => 'With or without hyphens. You can also paste several separated by commas or spaces.', 'search_isbns' => 'Look up',
+    'scan_start' => 'Scan with camera', 'scan_stop' => 'Stop scanning', 'scan_scanning' => 'Point the camera at the book barcode.', 'scan_added' => 'Added:', 'scan_denied' => 'The camera could not be used. Check the browser permission.', 'scan_unsupported' => 'This browser cannot scan.',
+    'preview_title' => 'Preview', 'preview_help' => 'Review and correct the data. Only ticked books are saved.', 'import_skipped' => 'Only :n ISBNs are processed at a time; the rest were left out. Paste them again afterwards.',
+    'found_in' => 'Found in :source', 'not_found' => 'Not found', 'not_found_help' => 'If ticked, a basic record pending cataloguing is created, with no copy.',
+    'duplicate' => 'Already exists', 'duplicate_help' => 'no second edition will be created.', 'authors_comma' => 'Authors (comma-separated)', 'copies_location' => 'Location for the new copies', 'confirm_import' => 'Save ticked books',
+    'import_done' => 'Imported: :n. Skipped: :s.', 'import_link' => 'Add by ISBN',
 ];
