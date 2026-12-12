@@ -26,6 +26,7 @@
                 </div>
             @else
                 <p class="muted">{{ __('catalog.not_found_help') }}</p>
+                @if (! empty($r['notes']))<p class="hint">{{ __('catalog.lookup_notes') }} @foreach ($r['notes'] as $src => $n)<span class="badge">{{ $src }}: {{ $n }}</span> @endforeach</p>@endif
             @endif
         @elseif ($r['status'] === 'duplicate')
             <strong>ISBN {{ $r['isbn'] }}</strong> <span class="badge">{{ __('catalog.duplicate') }}</span>

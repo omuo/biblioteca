@@ -133,4 +133,31 @@ class ImportTest extends TestCase
         $this->assertFalse(IsbnLookup::coverHostAllowed('https://127.0.0.1/x.jpg'));
         $this->assertFalse(IsbnLookup::coverHostAllowed('https://books.google.com.evil.test/x.jpg'));
     }
+
+    public function test_quota_error_is_explained_and_key_is_sent(): void
+    {
+        $lib = Library::create(['name' => 'Casa']);
+        $this->member($lib, 'editor');
+        \App\Models\Setting::put('google_books_key', \Illuminate\Support\Facades\Crypt::encryptString('ABC_key-1'));
+        Http::fake([
+            'www.googleapis.com/*' => Http::response(['error' => ['code' => 429]], 429),
+            'openlibrary.org/*' => Http::response([], 404),
+        ]);
+        $this->post("/bibliotecas/{$lib->id}/catalogo/importar", ['isbns' => '9788441443310'])
+            ->assertSee('Google Books: clave rechazada o límite agotado', false);
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'googleapis.com') && str_contains($r->url(), 'key=ABC_key-1'));
+    }
+
+    public function test_open_library_edition_fallback(): void
+    {
+        $lib = Library::create(['name' => 'Casa']);
+        $this->member($lib, 'editor');
+        Http::fake([
+            'www.googleapis.com/*' => Http::response(['items' => []]),
+            'openlibrary.org/api/books*' => Http::response([]),
+            'openlibrary.org/isbn/*' => Http::response(['title' => 'Presidio', 'publishers' => ['Edaf'], 'authors' => [['key' => '/authors/OL1A']]]),
+            'openlibrary.org/authors/*' => Http::response(['name' => 'Jorge Luis García Ruiz']),
+        ]);
+        $this->post("/bibliotecas/{$lib->id}/catalogo/importar", ['isbns' => '9788441443310'])->assertSee('Presidio')->assertSee('Jorge Luis García Ruiz');
+    }
 }

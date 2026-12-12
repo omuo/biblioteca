@@ -109,6 +109,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::resource('libraries', Admin\LibraryController::class)->except('show')->parameters(['libraries' => 'library']);
             Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings');
             Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
+            Route::post('settings/test-isbn', [Admin\SettingsController::class, 'testIsbn'])->name('settings.test-isbn');
             Route::post('settings/test-mail', [Admin\SettingsController::class, 'testMail'])->name('settings.test-mail');
             Route::get('audit', [Admin\AuditController::class, 'index'])->name('audit');
             Route::get('trash', [Admin\TrashController::class, 'index'])->name('trash');

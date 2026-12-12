@@ -10,17 +10,23 @@ use Illuminate\Support\Facades\Http;
  */
 class IsbnLookup
 {
+    /** Resultado de cada fuente en la última búsqueda: ['Google Books' => 'límite diario agotado', ...]. */
+    public array $notes = [];
+
     /** Hosts desde los que se permite descargar portadas. */
     public const COVER_HOSTS = ['books.google.com', 'covers.openlibrary.org', 'archive.org'];
 
     /** @return array<string, mixed>|null  Campos: title, subtitle, authors[], publisher, published, pages, language, summary, cover_url, source */
     public function find(string $isbn): ?array
     {
-        foreach ([fn () => $this->googleBooks($isbn), fn () => $this->openLibrary($isbn)] as $source) {
+        $this->notes = [];
+        foreach (['Google Books' => fn () => $this->googleBooks($isbn), 'Open Library' => fn () => $this->openLibrary($isbn)] as $name => $source) {
             try {
                 $r = $source();
-            } catch (\Throwable) {
+                $this->notes[$name] ??= $r ? 'ok' : 'sin resultados';
+            } catch (\Throwable $e) {
                 $r = null; // una fuente caída no debe impedir probar la siguiente
+                $this->notes[$name] = 'no se pudo consultar ('.class_basename($e).')';
             }
             if ($r && filled($r['title'] ?? null)) {
                 return $r;
@@ -30,11 +36,41 @@ class IsbnLookup
         return null;
     }
 
+    public static function googleKey(): ?string
+    {
+        if ($k = config('services.google_books.key')) {
+            return $k;
+        }
+        try {
+            $v = \App\Models\Setting::get('google_books_key');
+
+            return $v ? \Illuminate\Support\Facades\Crypt::decryptString($v) : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     private function googleBooks(string $isbn): ?array
     {
-        $res = Http::timeout(8)->acceptJson()->get('https://www.googleapis.com/books/v1/volumes', array_filter(['q' => 'isbn:'.$isbn, 'maxResults' => 1, 'key' => config('services.google_books.key')]));
-        $v = $res->successful() ? ($res->json('items.0.volumeInfo')) : null;
-        if (! $v) {
+        $key = self::googleKey();
+        foreach (['isbn:'.$isbn, $isbn] as $q) {
+            $res = Http::timeout(8)->acceptJson()->get('https://www.googleapis.com/books/v1/volumes', array_filter(['q' => $q, 'maxResults' => 1, 'key' => $key]));
+            if ($res->status() === 429 || $res->status() === 403) {
+                $this->notes['Google Books'] = $key ? 'clave rechazada o límite agotado (HTTP '.$res->status().')' : 'límite diario agotado: hace falta una clave gratuita (HTTP '.$res->status().')';
+
+                return null;
+            }
+            if (! $res->successful()) {
+                $this->notes['Google Books'] = 'error HTTP '.$res->status();
+
+                return null;
+            }
+            $v = $res->json('items.0.volumeInfo');
+            if ($v) {
+                break;
+            }
+        }
+        if (empty($v)) {
             return null;
         }
         $cover = $v['imageLinks']['thumbnail'] ?? $v['imageLinks']['smallThumbnail'] ?? null;
@@ -51,9 +87,12 @@ class IsbnLookup
     private function openLibrary(string $isbn): ?array
     {
         $res = Http::timeout(8)->acceptJson()->get('https://openlibrary.org/api/books', ['bibkeys' => 'ISBN:'.$isbn, 'format' => 'json', 'jscmd' => 'data']);
+        if (! $res->successful()) {
+            $this->notes['Open Library'] = 'error HTTP '.$res->status();
+        }
         $v = $res->successful() ? $res->json('ISBN:'.$isbn) : null;
         if (! $v) {
-            return null;
+            return $this->openLibraryEdition($isbn);
         }
 
         return [
@@ -62,6 +101,32 @@ class IsbnLookup
             'publisher' => $v['publishers'][0]['name'] ?? null, 'published' => $v['publish_date'] ?? null,
             'pages' => $v['number_of_pages'] ?? null, 'language' => null, 'summary' => null,
             'cover_url' => $v['cover']['medium'] ?? null, 'source' => 'Open Library',
+        ];
+    }
+
+    /** Segunda vía de Open Library: ficha de edición, con más cobertura que /api/books. */
+    private function openLibraryEdition(string $isbn): ?array
+    {
+        $res = Http::timeout(8)->acceptJson()->get('https://openlibrary.org/isbn/'.$isbn.'.json');
+        $v = $res->successful() ? $res->json() : null;
+        if (! $v || empty($v['title'])) {
+            return null;
+        }
+        $authors = [];
+        foreach (array_slice($v['authors'] ?? [], 0, 3) as $a) {
+            if (! empty($a['key'])) {
+                $name = Http::timeout(8)->acceptJson()->get('https://openlibrary.org'.$a['key'].'.json')->json('name');
+                if ($name) {
+                    $authors[] = $name;
+                }
+            }
+        }
+
+        return [
+            'title' => $v['title'], 'subtitle' => $v['subtitle'] ?? null, 'authors' => $authors,
+            'publisher' => $v['publishers'][0] ?? null, 'published' => $v['publish_date'] ?? null,
+            'pages' => $v['number_of_pages'] ?? null, 'language' => null, 'summary' => null,
+            'cover_url' => ! empty($v['covers'][0]) ? 'https://covers.openlibrary.org/b/id/'.$v['covers'][0].'-M.jpg' : null, 'source' => 'Open Library',
         ];
     }
 

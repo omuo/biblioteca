@@ -23,6 +23,7 @@ class SettingsController extends Controller
             'password_length' => MailSettings::storedPasswordLength(),
             'from_address' => Setting::get('mail_from_address'), 'from_name' => Setting::get('mail_from_name', config('app.name')),
             'totp_required_readers' => Setting::bool('totp_required_readers', true),
+            'has_google_key' => \App\Support\IsbnLookup::googleKey() !== null,
         ]]);
     }
 
@@ -36,7 +37,14 @@ class SettingsController extends Controller
             'mail_password' => ['nullable', 'string', 'max:1024'],
             'mail_from_address' => ['nullable', 'email', 'max:255'],
             'mail_from_name' => ['nullable', 'string', 'max:255'],
+            'google_books_key' => ['nullable', 'string', 'max:200', 'regex:/^[A-Za-z0-9_\-]+$/'],
+            'clear_google_key' => ['nullable', 'boolean'],
         ]);
+        if (! empty($data['google_books_key'])) {
+            Setting::put('google_books_key', Crypt::encryptString(trim($data['google_books_key'])));
+        } elseif ($request->boolean('clear_google_key')) {
+            Setting::put('google_books_key', null);
+        }
         foreach (['mail_host', 'mail_port', 'mail_scheme', 'mail_username', 'mail_from_address', 'mail_from_name'] as $key) {
             Setting::put($key, $data[$key] ?? null);
         }
@@ -63,5 +71,15 @@ class SettingsController extends Controller
         Audit::log('settings.mail_tested');
 
         return back()->with('status', __('app.settings.test_sent'));
+    }
+
+    /** Prueba la búsqueda por ISBN desde el propio hosting y muestra qué responde cada fuente. */
+    public function testIsbn(\App\Support\IsbnLookup $lookup)
+    {
+        $isbn = '9788441443310'; // Presidio (Edaf)
+        $r = $lookup->find($isbn);
+        $notes = collect($lookup->notes)->map(fn ($n, $src) => "$src: $n")->implode(' · ');
+
+        return back()->with($r ? 'status' : 'warning', ($r ? __('app.settings.isbn_ok', ['title' => $r['title'], 'source' => $r['source']]) : __('app.settings.isbn_fail')).' ['.$notes.']');
     }
 }
