@@ -10,6 +10,7 @@ use App\Http\Controllers\InstallController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\LoanController;
 use App\Http\Controllers\OrganizeController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
@@ -86,6 +87,11 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::post('ediciones/{edition}/ejemplares', [CopyController::class, 'store'])->name('copies.store');
             Route::put('ejemplares/{copy}', [CopyController::class, 'update'])->name('copies.update');
             Route::delete('ejemplares/{copy}', [CopyController::class, 'destroy'])->name('copies.destroy');
+
+            Route::get('prestamos', [LoanController::class, 'index'])->name('loans.index');
+            Route::post('ejemplares/{copy}/prestar', [LoanController::class, 'store'])->name('loans.store');
+            Route::put('prestamos/{loan}', [LoanController::class, 'update'])->name('loans.update');
+            Route::post('prestamos/{loan}/devolver', [LoanController::class, 'return'])->name('loans.return');
 
             Route::get('exportar', [ExportController::class, 'show'])->name('export');
             Route::post('exportar', [ExportController::class, 'download'])->name('export.download');

@@ -21,6 +21,9 @@ php artisan test          # usa SQLite en memoria
 
 Importación por ISBN: `ImportController` + `App\Support\IsbnLookup` (Google Books, luego Open Library; clave opcional `GOOGLE_BOOKS_API_KEY`); escáner en `public/js/scan.js`. Exportación: `App\Support\CatalogExport` (ZIP de CSV UTF-8 con BOM). Datos ficticios: `php artisan biblioteca:demo {id_biblioteca}`.
 
+## Modelo de datos (fase 3, préstamos)
+`loans` (`copy_id`, prestatario = miembro `borrower_user_id` o nombre libre `borrower_name`, `lent_on`, `due_on`, `returned_on`; abierto = `returned_on` nulo). `copies.availability` pasa a `loaned` al prestar y vuelve a `available` al devolver. Prestar, renovar y devolver: admin y editor; cada miembro ve solo los préstamos propios. Un ejemplar prestado no se puede eliminar.
+
 ## Pendiente / decisiones abiertas
 - Licencia (no comercial) por decidir; no hay fichero `LICENSE`.
 - BNE como fuente bibliográfica: pendiente de validar su servicio.

@@ -4,6 +4,7 @@
 <x-page-header :title="$library->name">
     <x-slot:actions>
         @if ($canEdit)<a class="btn" href="{{ route('works.create', $library) }}"><x-icon name="plus" />{{ __('catalog.add') }}</a><a class="btn secondary" href="{{ route('import', $library) }}">{{ __('catalog.import_link') }}</a>@endif
+        <a class="btn secondary" href="{{ route('loans.index', $library) }}">{{ __('loans.title') }}</a>
         <a class="btn secondary" href="{{ route('organize', $library) }}">{{ __('catalog.organize') }}</a>
         @if ($canEdit)<a class="btn secondary" href="{{ route('catalog.trash', $library) }}">{{ __('app.nav.trash') }}</a>@endif
         <a class="btn secondary" href="{{ route('export', $library) }}">{{ __('catalog.export_link') }}</a>
