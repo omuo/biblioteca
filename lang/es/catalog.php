@@ -32,4 +32,6 @@ return [
     'found_in' => 'Encontrado en :source', 'not_found' => 'No encontrado', 'not_found_help' => 'Si lo marcas, se creará una ficha básica pendiente de catalogar, sin ejemplar.',
     'duplicate' => 'Ya existe', 'duplicate_help' => 'no se creará otra edición.', 'authors_comma' => 'Autores (separados por comas)', 'copies_location' => 'Ubicación de los ejemplares nuevos', 'confirm_import' => 'Guardar los marcados',
     'import_done' => 'Importados: :n. Omitidos: :s.', 'import_link' => 'Añadir por ISBN',
+    'export_link' => 'Exportar', 'export_title' => 'Exportar el catálogo', 'export_help' => 'Descarga un ZIP con varios ficheros CSV (obras, ediciones, ejemplares, personas, categorías, etiquetas y ubicaciones) relacionados por identificadores. Se abren bien en Excel. No incluye las imágenes de portada.',
+    'delimiter' => 'Separador de campos', 'delimiter_semicolon' => 'Punto y coma (Excel en español)', 'delimiter_comma' => 'Coma (estándar internacional)', 'export_download' => 'Descargar ZIP', 'export_no_zip' => 'Este servidor no tiene la extensión ZIP de PHP activada.',
 ];

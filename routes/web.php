@@ -7,6 +7,7 @@ use App\Http\Controllers\CopyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EditionController;
 use App\Http\Controllers\InstallController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\OrganizeController;
@@ -85,6 +86,9 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::post('ediciones/{edition}/ejemplares', [CopyController::class, 'store'])->name('copies.store');
             Route::put('ejemplares/{copy}', [CopyController::class, 'update'])->name('copies.update');
             Route::delete('ejemplares/{copy}', [CopyController::class, 'destroy'])->name('copies.destroy');
+
+            Route::get('exportar', [ExportController::class, 'show'])->name('export');
+            Route::post('exportar', [ExportController::class, 'download'])->name('export.download');
 
             Route::get('organizar', [OrganizeController::class, 'index'])->name('organize');
             Route::post('ubicaciones', [OrganizeController::class, 'storeLocation'])->name('locations.store');
