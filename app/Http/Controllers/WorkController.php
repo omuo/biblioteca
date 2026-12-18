@@ -107,13 +107,14 @@ class WorkController extends CatalogController
     public function show(Request $request, Library $library, Work $work)
     {
         $this->canView($library);
-        $work->load(['contributions.person', 'categories', 'tags', 'editions.copies.location']);
+        $work->load(['contributions.person', 'categories', 'tags', 'editions.copies.location', 'editions.copies.openLoan.borrower']);
 
         return view('catalog.show', [
             'library' => $library,
             'work' => $work,
             'canEdit' => $request->user()->can('edit-catalog', $library),
             'locations' => Location::paths($library->id),
+            'members' => $library->members()->orderBy('name')->get(['users.id', 'users.name']),
         ]);
     }
 

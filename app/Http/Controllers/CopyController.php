@@ -46,6 +46,9 @@ class CopyController extends CatalogController
     public function destroy(Library $library, Copy $copy)
     {
         $this->canEdit($library);
+        if ($copy->loans()->open()->exists()) {
+            return back()->with('warning', __('loans.cannot_delete'));
+        }
         $copy->delete();
         Audit::log('copy.deleted', $copy, [], $library->id);
 

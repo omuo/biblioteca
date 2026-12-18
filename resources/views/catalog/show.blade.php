@@ -56,12 +56,24 @@
                 <span class="badge">{{ __('catalog.conditions.'.$c->condition) }}</span>
                 @if ($c->acquired_on || $c->acquired_from)<div class="muted">{{ __('catalog.acquired') }}: {{ $c->acquired_on?->format('d/m/Y') }} {{ $c->acquired_from }}</div>@endif
                 @if ($c->notes)<div class="muted">{{ $c->notes }}</div>@endif
+                @if ($c->openLoan)
+                    <div><span class="badge {{ $c->openLoan->isOverdue() ? 'warn' : 'accent' }}">{{ __('loans.lent_to', ['name' => $c->openLoan->borrowerLabel()]) }}@if($c->openLoan->due_on) · {{ __('loans.until', ['date' => $c->openLoan->due_on->format('d/m/Y')]) }}@endif</span></div>
+                @endif
             </div>
             @if ($canEdit)
+            <div class="row-actions">
+            @if ($c->openLoan)
+                <form method="post" action="{{ route('loans.return', [$library, $c->openLoan]) }}">@csrf<button class="small" type="submit">{{ __('loans.return') }}</button></form>
+            @else
+                <details class="copy-edit"><summary class="btn small">{{ __('loans.lend') }}</summary>
+                    <form method="post" action="{{ route('loans.store', [$library, $c]) }}">@csrf @include('loans._lend-fields', ['members' => $members])<div class="form-actions"><button type="submit">{{ __('loans.lend') }}</button></div></form>
+                </details>
+            @endif
             <details class="copy-edit"><summary class="btn small secondary">{{ __('app.edit') }}</summary>
                 <form method="post" action="{{ route('copies.update', [$library, $c]) }}">@csrf @method('PUT') @include('catalog._copy-fields', ['copy' => $c])<div class="form-actions"><button type="submit">{{ __('app.save') }}</button></div></form>
                 <form method="post" action="{{ route('copies.destroy', [$library, $c]) }}">@csrf @method('DELETE')<button class="small outline-danger" type="submit">{{ __('app.delete') }}</button></form>
             </details>
+            </div>
             @endif
         </div>
     @empty
