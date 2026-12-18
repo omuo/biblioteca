@@ -3,7 +3,7 @@
 @section('content')
 <x-page-header :title="$library->name">
     <x-slot:actions>
-        @if ($canEdit)<a class="btn" href="{{ route('works.create', $library) }}"><x-icon name="plus" />{{ __('catalog.add') }}</a><a class="btn secondary" href="{{ route('works.create', [$library, 'tipo' => 'magazine']) }}">{{ __('catalog.add_magazine') }}</a><a class="btn secondary" href="{{ route('import', $library) }}">{{ __('catalog.import_link') }}</a>@endif
+        @if ($canEdit)<a class="btn" href="{{ route('works.create', $library) }}"><x-icon name="plus" />{{ __('catalog.add') }}</a><a class="btn secondary" href="{{ route('works.create', [$library, 'tipo' => 'magazine']) }}">{{ __('catalog.add_magazine') }}</a><a class="btn secondary" href="{{ route('works.create', [$library, 'tipo' => 'map']) }}">{{ __('catalog.add_map') }}</a><a class="btn secondary" href="{{ route('import', $library) }}">{{ __('catalog.import_link') }}</a>@endif
         <a class="btn secondary" href="{{ route('loans.index', $library) }}">{{ __('loans.title') }}</a>
         <a class="btn secondary" href="{{ route('readings.index', $library) }}">{{ __('readings.title') }}</a>
         <a class="btn secondary" href="{{ route('organize', $library) }}">{{ __('catalog.organize') }}</a>
@@ -46,7 +46,7 @@
                     <strong>{{ $w->title }}</strong>
                     @if ($w->creditLine())<span class="muted">{{ $w->creditLine() }}</span>@endif
                     <span>
-                        @if ($w->kind === 'magazine')<span class="badge accent">{{ __('catalog.kinds.magazine') }}</span>@endif
+                        @if ($w->kind !== 'book')<span class="badge accent">{{ __('catalog.kinds.'.$w->kind) }}</span>@endif
                         @if ($w->pending)<span class="badge warn">{{ __('catalog.pending') }}</span>@endif
                         <span class="badge">{{ trans_choice('catalog.copies_n', $copies, ['n' => $copies]) }}</span>
                     </span>

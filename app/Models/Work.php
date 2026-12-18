@@ -13,7 +13,7 @@ class Work extends Model
 {
     use SoftDeletes;
 
-    public const KINDS = ['book', 'magazine'];
+    public const KINDS = ['book', 'magazine', 'map'];
 
     protected function casts(): array
     {

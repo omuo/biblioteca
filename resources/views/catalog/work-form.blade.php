@@ -1,15 +1,16 @@
 @extends('layouts.app')
-@php $mag = $work->kind === 'magazine'; @endphp
-@section('title', $work->exists ? ($mag ? __('catalog.edit_magazine') : __('catalog.edit_work')) : ($mag ? __('catalog.add_magazine') : __('catalog.add')))
+@php $mag = $work->kind === 'magazine'; $map = $work->kind === 'map'; @endphp
+@section('title', $work->exists ? ($mag ? __('catalog.edit_magazine') : ($map ? __('catalog.edit_map') : __('catalog.edit_work'))) : ($mag ? __('catalog.add_magazine') : ($map ? __('catalog.add_map') : __('catalog.add'))))
 @section('content')
-<x-page-header :title="$work->exists ? ($mag ? __('catalog.edit_magazine') : __('catalog.edit_work')) : ($mag ? __('catalog.add_magazine') : __('catalog.add'))" />
+<x-page-header :title="$work->exists ? ($mag ? __('catalog.edit_magazine') : ($map ? __('catalog.edit_map') : __('catalog.edit_work'))) : ($mag ? __('catalog.add_magazine') : ($map ? __('catalog.add_map') : __('catalog.add')))" />
 <form class="card" method="post" enctype="multipart/form-data" action="{{ $work->exists ? route('works.update', [$library, $work]) : route('works.store', $library) }}">
     @csrf @if($work->exists) @method('PUT') @else <input type="hidden" name="kind" value="{{ $work->kind }}"> @endif
     <div class="form-grid">
-        <div class="full"><x-field name="title" :label="$mag ? __('catalog.magazine_title') : __('catalog.work_title')" :value="$work->title" required maxlength="255" /></div>
+        <div class="full"><x-field name="title" :label="$mag ? __('catalog.magazine_title') : ($map ? __('catalog.map_title') : __('catalog.work_title'))" :value="$work->title" required maxlength="255" /></div>
         <div><x-field name="subtitle" :label="__('catalog.subtitle')" :value="$work->subtitle" /></div>
         @if ($mag)
         <div><x-field name="issn" label="ISSN" :value="$work->issn" :hint="__('catalog.issn_hint')" maxlength="9" /></div>
+        @elseif ($map)
         @else
         <div><x-field name="original_title" :label="__('catalog.original_title')" :value="$work->original_title" /></div>
         <div><x-field name="series" :label="__('catalog.series')" :value="$work->series" /></div>
@@ -40,10 +41,10 @@
     <textarea id="summary" name="summary" rows="4" maxlength="10000">{{ old('summary', $work->summary) }}</textarea>
 
     @if ($withEdition)
-        <h2 class="section-title">{{ $mag ? __('catalog.first_issue') : __('catalog.first_edition') }}</h2>
-        <p class="muted">{{ $mag ? __('catalog.first_issue_help') : __('catalog.first_edition_help') }}</p>
+        <h2 class="section-title">{{ $mag ? __('catalog.first_issue') : ($map ? __('catalog.first_sheet') : __('catalog.first_edition')) }}</h2>
+        <p class="muted">{{ $mag ? __('catalog.first_issue_help') : ($map ? __('catalog.first_sheet_help') : __('catalog.first_edition_help')) }}</p>
         @include('catalog._edition-fields', ['edition' => new \App\Models\Edition, 'kind' => $work->kind])
-        <label class="check"><input type="checkbox" name="add_copy" value="1" @checked(old('add_copy', true))> {{ $mag ? __('catalog.i_have_issue') : __('catalog.i_have_copy') }}</label>
+        <label class="check"><input type="checkbox" name="add_copy" value="1" @checked(old('add_copy', true))> {{ $mag ? __('catalog.i_have_issue') : ($map ? __('catalog.i_have_sheet') : __('catalog.i_have_copy')) }}</label>
         <div class="form-grid">
             <div><label for="location_id">{{ __('catalog.location') }}</label>
                 <select id="location_id" name="location_id"><option value="">{{ __('catalog.no_location') }}</option>@foreach ($locations as $lid => $path)<option value="{{ $lid }}" @selected(old('location_id') == $lid)>{{ $path }}</option>@endforeach</select></div>

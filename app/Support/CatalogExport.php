@@ -18,8 +18,8 @@ class CatalogExport
         $tables = [
             'obras.csv' => [['id', 'titulo', 'subtitulo', 'titulo_original', 'serie', 'volumen_serie', 'idioma', 'resumen', 'pendiente_de_catalogar', 'creada', 'tipo', 'issn'],
                 fn () => $library->works()->orderBy('id')->get()->map(fn ($w) => [$w->id, $w->title, $w->subtitle, $w->original_title, $w->series, $w->series_volume, $w->language, $w->summary, $w->pending ? 1 : 0, $w->created_at, $w->kind, $w->issn])],
-            'ediciones.csv' => [['id', 'obra_id', 'isbn', 'editorial', 'lugar', 'publicacion', 'numero_edicion', 'volumen', 'numero', 'formato', 'paginas', 'dimensiones', 'portada_url_origen', 'notas'],
-                fn () => $library->editions()->orderBy('id')->get()->map(fn ($e) => [$e->id, $e->work_id, $e->isbn, $e->publisher, $e->place, $e->published, $e->edition_number, $e->volume, $e->issue_number, $e->format, $e->pages, $e->dimensions, $e->cover_url, $e->notes])],
+            'ediciones.csv' => [['id', 'obra_id', 'isbn', 'editorial', 'lugar', 'publicacion', 'numero_edicion', 'volumen', 'numero', 'escala', 'zona', 'hoja', 'formato', 'paginas', 'dimensiones', 'portada_url_origen', 'notas'],
+                fn () => $library->editions()->orderBy('id')->get()->map(fn ($e) => [$e->id, $e->work_id, $e->isbn, $e->publisher, $e->place, $e->published, $e->edition_number, $e->volume, $e->issue_number, $e->scale, $e->area, $e->sheet_number, $e->format, $e->pages, $e->dimensions, $e->cover_url, $e->notes])],
             'ejemplares.csv' => [['id', 'edicion_id', 'ubicacion_id', 'estado', 'disponibilidad', 'fecha_adquisicion', 'procedencia', 'notas'],
                 fn () => $library->copies()->orderBy('id')->get()->map(fn ($c) => [$c->id, $c->edition_id, $c->location_id, $c->condition, $c->availability, $c->acquired_on?->format('Y-m-d'), $c->acquired_from, $c->notes])],
             'personas.csv' => [['id', 'nombre'], fn () => $library->people()->orderBy('id')->get(['id', 'name'])->map(fn ($p) => [$p->id, $p->name])],

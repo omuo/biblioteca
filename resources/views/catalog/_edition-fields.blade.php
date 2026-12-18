@@ -1,10 +1,17 @@
-@php $e = $edition; $mag = ($kind ?? 'book') === 'magazine'; @endphp
+@php $e = $edition; $mag = ($kind ?? 'book') === 'magazine'; $map = ($kind ?? 'book') === 'map'; @endphp
 <div class="form-grid">
     @if ($mag)
     <div><x-field name="volume" :label="__('catalog.volume')" :value="$e->volume" maxlength="30" /></div>
     <div><x-field name="issue_number" :label="__('catalog.issue_number')" :value="$e->issue_number" maxlength="30" /></div>
     <div><x-field name="published" :label="__('catalog.issue_date')" :value="$e->published" :hint="__('catalog.published_hint')" maxlength="20" /></div>
     <div><x-field name="publisher" :label="__('catalog.publisher')" :value="$e->publisher" /></div>
+    @elseif ($map)
+    <div><x-field name="sheet_number" :label="__('catalog.sheet_number')" :value="$e->sheet_number" maxlength="30" /></div>
+    <div><x-field name="scale" :label="__('catalog.scale')" :value="$e->scale" :hint="__('catalog.scale_hint')" maxlength="30" /></div>
+    <div class="full"><x-field name="area" :label="__('catalog.area')" :value="$e->area" :hint="__('catalog.area_hint')" /></div>
+    <div><x-field name="published" :label="__('catalog.published')" :value="$e->published" :hint="__('catalog.published_hint')" maxlength="20" /></div>
+    <div><x-field name="publisher" :label="__('catalog.map_publisher')" :value="$e->publisher" /></div>
+    <div><x-field name="format" :label="__('catalog.format')" :value="$e->format" :hint="__('catalog.map_format_hint')" /></div>
     @else
     <div><x-field name="isbn" label="ISBN" :value="$e->isbn" :hint="__('catalog.isbn_hint')" inputmode="numeric" maxlength="30" /></div>
     <div><x-field name="publisher" :label="__('catalog.publisher')" :value="$e->publisher" /></div>
