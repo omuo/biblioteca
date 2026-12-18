@@ -114,6 +114,7 @@ class WorkController extends CatalogController
             'work' => $work,
             'canEdit' => $request->user()->can('edit-catalog', $library),
             'locations' => Location::paths($library->id),
+            'reading' => \App\Models\Reading::where('user_id', $request->user()->id)->where('work_id', $work->id)->first(),
             'members' => $library->members()->orderBy('name')->get(['users.id', 'users.name']),
         ]);
     }

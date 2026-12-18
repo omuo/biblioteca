@@ -14,6 +14,7 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\OrganizeController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReadingController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
@@ -92,6 +93,10 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::post('ejemplares/{copy}/prestar', [LoanController::class, 'store'])->name('loans.store');
             Route::put('prestamos/{loan}', [LoanController::class, 'update'])->name('loans.update');
             Route::post('prestamos/{loan}/devolver', [LoanController::class, 'return'])->name('loans.return');
+
+            Route::get('lecturas', [ReadingController::class, 'index'])->name('readings.index');
+            Route::put('catalogo/{work}/lectura', [ReadingController::class, 'save'])->name('readings.save');
+            Route::delete('catalogo/{work}/lectura', [ReadingController::class, 'destroy'])->name('readings.destroy');
 
             Route::get('exportar', [ExportController::class, 'show'])->name('export');
             Route::post('exportar', [ExportController::class, 'download'])->name('export.download');
