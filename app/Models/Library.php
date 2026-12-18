@@ -48,6 +48,11 @@ class Library extends Model
         return $this->hasMany(Tag::class);
     }
 
+    public function subjects(): HasMany
+    {
+        return $this->hasMany(Subject::class);
+    }
+
     public function people(): HasMany
     {
         return $this->hasMany(Person::class);

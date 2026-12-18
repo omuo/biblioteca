@@ -34,6 +34,8 @@
             <select name="category" id="category"><option value="">{{ __('catalog.all') }}</option>@foreach ($categories as $c)<option value="{{ $c->id }}" @selected(request('category') == $c->id)>{{ $c->name }}</option>@endforeach</select></div>
         <div><label for="tag">{{ __('catalog.tags') }}</label>
             <select name="tag" id="tag"><option value="">{{ __('catalog.all') }}</option>@foreach ($tags as $t)<option value="{{ $t->id }}" @selected(request('tag') == $t->id)>{{ $t->name }}</option>@endforeach</select></div>
+        @if ($subjects->isNotEmpty())<div><label for="subject">{{ __('catalog.subjects') }}</label>
+            <select name="subject" id="subject"><option value="">{{ __('catalog.all') }}</option>@foreach ($subjects as $t)<option value="{{ $t->id }}" @selected(request('subject') == $t->id)>{{ $t->name }}</option>@endforeach</select></div>@endif
         <div><label for="location">{{ __('catalog.location') }}</label>
             <select name="location" id="location"><option value="">{{ __('catalog.all') }}</option>@foreach ($locations as $id => $path)<option value="{{ $id }}" @selected(request('location') == $id)>{{ $path }}</option>@endforeach</select></div>
     </div>

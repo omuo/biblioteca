@@ -16,12 +16,12 @@ class CatalogExport
     {
         $id = $library->id;
         $tables = [
-            'obras.csv' => [['id', 'titulo', 'subtitulo', 'titulo_original', 'serie', 'volumen_serie', 'idioma', 'resumen', 'pendiente_de_catalogar', 'creada', 'tipo', 'issn'],
-                fn () => $library->works()->orderBy('id')->get()->map(fn ($w) => [$w->id, $w->title, $w->subtitle, $w->original_title, $w->series, $w->series_volume, $w->language, $w->summary, $w->pending ? 1 : 0, $w->created_at, $w->kind, $w->issn])],
-            'ediciones.csv' => [['id', 'obra_id', 'isbn', 'editorial', 'lugar', 'publicacion', 'numero_edicion', 'volumen', 'numero', 'escala', 'zona', 'hoja', 'formato', 'paginas', 'dimensiones', 'portada_url_origen', 'notas'],
-                fn () => $library->editions()->orderBy('id')->get()->map(fn ($e) => [$e->id, $e->work_id, $e->isbn, $e->publisher, $e->place, $e->published, $e->edition_number, $e->volume, $e->issue_number, $e->scale, $e->area, $e->sheet_number, $e->format, $e->pages, $e->dimensions, $e->cover_url, $e->notes])],
-            'ejemplares.csv' => [['id', 'edicion_id', 'ubicacion_id', 'estado', 'disponibilidad', 'fecha_adquisicion', 'procedencia', 'notas'],
-                fn () => $library->copies()->orderBy('id')->get()->map(fn ($c) => [$c->id, $c->edition_id, $c->location_id, $c->condition, $c->availability, $c->acquired_on?->format('Y-m-d'), $c->acquired_from, $c->notes])],
+            'obras.csv' => [['id', 'titulo', 'subtitulo', 'titulo_original', 'serie', 'volumen_serie', 'idioma', 'resumen', 'pendiente_de_catalogar', 'creada', 'tipo', 'issn', 'genero', 'idioma_original', 'primera_publicacion', 'dewey', 'cdu'],
+                fn () => $library->works()->orderBy('id')->get()->map(fn ($w) => [$w->id, $w->title, $w->subtitle, $w->original_title, $w->series, $w->series_volume, $w->language, $w->summary, $w->pending ? 1 : 0, $w->created_at, $w->kind, $w->issn, $w->genre, $w->original_language, $w->first_published, $w->dewey, $w->udc])],
+            'ediciones.csv' => [['id', 'obra_id', 'isbn', 'editorial', 'lugar', 'publicacion', 'numero_edicion', 'volumen', 'numero', 'escala', 'zona', 'hoja', 'formato', 'paginas', 'dimensiones', 'portada_url_origen', 'notas', 'ilustraciones', 'peso_g', 'impresion', 'deposito_legal'],
+                fn () => $library->editions()->orderBy('id')->get()->map(fn ($e) => [$e->id, $e->work_id, $e->isbn, $e->publisher, $e->place, $e->published, $e->edition_number, $e->volume, $e->issue_number, $e->scale, $e->area, $e->sheet_number, $e->format, $e->pages, $e->dimensions, $e->cover_url, $e->notes, $e->illustrations, $e->weight_g, $e->printing, $e->legal_deposit])],
+            'ejemplares.csv' => [['id', 'edicion_id', 'ubicacion_id', 'estado', 'disponibilidad', 'fecha_adquisicion', 'procedencia', 'notas', 'precio', 'moneda', 'signatura', 'inventario', 'codigo_barras', 'dedicatoria'],
+                fn () => $library->copies()->orderBy('id')->get()->map(fn ($c) => [$c->id, $c->edition_id, $c->location_id, $c->condition, $c->availability, $c->acquired_on?->format('Y-m-d'), $c->acquired_from, $c->notes, $c->price, $c->currency, $c->signature, $c->inventory_number, $c->barcode, $c->inscription])],
             'personas.csv' => [['id', 'nombre'], fn () => $library->people()->orderBy('id')->get(['id', 'name'])->map(fn ($p) => [$p->id, $p->name])],
             'colaboraciones.csv' => [['obra_id', 'persona_id', 'funcion', 'orden'],
                 fn () => Contribution::whereIn('work_id', $library->works()->select('id'))->orderBy('work_id')->orderBy('position')->get()->map(fn ($c) => [$c->work_id, $c->person_id, $c->role, $c->position])],
@@ -31,6 +31,10 @@ class CatalogExport
             'etiquetas.csv' => [['id', 'nombre'], fn () => $library->tags()->orderBy('id')->get(['id', 'name'])->map(fn ($t) => [$t->id, $t->name])],
             'obra_etiqueta.csv' => [['obra_id', 'etiqueta_id'],
                 fn () => DB::table('tag_work')->whereIn('work_id', $library->works()->select('id'))->get()->map(fn ($r) => [$r->work_id, $r->tag_id])],
+            'materias.csv' => [['id', 'termino', 'vocabulario', 'codigo', 'generico_id', 'nota'],
+                fn () => $library->subjects()->orderBy('id')->get()->map(fn ($s) => [$s->id, $s->name, $s->scheme, $s->code, $s->parent_id, $s->note])],
+            'obra_materia.csv' => [['obra_id', 'materia_id'],
+                fn () => DB::table('subject_work')->whereIn('work_id', $library->works()->select('id'))->get()->map(fn ($r) => [$r->work_id, $r->subject_id])],
             'ubicaciones.csv' => [['id', 'padre_id', 'nombre', 'ruta_completa'],
                 function () use ($id) {
                     $paths = Location::paths($id);
