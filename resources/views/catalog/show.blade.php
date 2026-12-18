@@ -27,6 +27,8 @@
     @if ($work->summary)<h2>{{ __('catalog.summary') }}</h2><p>{!! nl2br(e($work->summary)) !!}</p>@endif
 </div>
 
+@include('readings._card', ['reading' => $reading])
+
 <h2>{{ __('catalog.editions') }}</h2>
 @forelse ($work->editions as $e)
 <div class="card edition">

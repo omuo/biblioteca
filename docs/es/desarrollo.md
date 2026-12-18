@@ -24,6 +24,9 @@ Importación por ISBN: `ImportController` + `App\Support\IsbnLookup` (Google Boo
 ## Modelo de datos (fase 3, préstamos)
 `loans` (`copy_id`, prestatario = miembro `borrower_user_id` o nombre libre `borrower_name`, `lent_on`, `due_on`, `returned_on`; abierto = `returned_on` nulo). `copies.availability` pasa a `loaned` al prestar y vuelve a `available` al devolver. Prestar, renovar y devolver: admin y editor; cada miembro ve solo los préstamos propios. Un ejemplar prestado no se puede eliminar.
 
+## Modelo de datos (fase 3, lecturas)
+`readings`: una ficha por usuario y obra (`status`: want|reading|read|abandoned, fechas, valoración 1–5, notas). Es privada: solo la ve su dueño, también para lectores. Las notas no se guardan en la auditoría.
+
 ## Pendiente / decisiones abiertas
 - Licencia (no comercial) por decidir; no hay fichero `LICENSE`.
 - BNE como fuente bibliográfica: pendiente de validar su servicio.
