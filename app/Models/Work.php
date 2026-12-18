@@ -8,10 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['title', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language', 'pending'])]
+#[Fillable(['title', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language', 'pending', 'issn'])]
 class Work extends Model
 {
     use SoftDeletes;
+
+    public const KINDS = ['book', 'magazine'];
 
     protected function casts(): array
     {

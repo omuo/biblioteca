@@ -18,6 +18,7 @@
         @foreach ($work->contributions->groupBy('role') as $role => $list)
             <dt>{{ __('catalog.contributor_roles.'.$role) }}</dt><dd>{{ $list->pluck('person.name')->implode(', ') }}</dd>
         @endforeach
+        @if ($work->issn)<dt>ISSN</dt><dd>{{ $work->issn }}</dd>@endif
         @if ($work->original_title)<dt>{{ __('catalog.original_title') }}</dt><dd>{{ $work->original_title }}</dd>@endif
         @if ($work->series)<dt>{{ __('catalog.series') }}</dt><dd>{{ $work->series }}@if($work->series_volume) · {{ $work->series_volume }}@endif</dd>@endif
         @if ($work->language)<dt>{{ __('catalog.language') }}</dt><dd>{{ $work->language }}</dd>@endif
@@ -29,7 +30,8 @@
 
 @include('readings._card', ['reading' => $reading])
 
-<h2>{{ __('catalog.editions') }}</h2>
+@php $mag = $work->kind === 'magazine'; @endphp
+<h2>{{ $mag ? __('catalog.issues') : __('catalog.editions') }}</h2>
 @forelse ($work->editions as $e)
 <div class="card edition">
     <div class="edition-head">
@@ -38,6 +40,7 @@
             <h3>{{ $e->label() }}</h3>
             <dl class="kv">
                 @if ($e->isbn)<dt>ISBN</dt><dd>{{ $e->isbn }}</dd>@endif
+                @if ($e->publisher && $mag)<dt>{{ __('catalog.publisher') }}</dt><dd>{{ $e->publisher }}</dd>@endif
                 @if ($e->place)<dt>{{ __('catalog.place') }}</dt><dd>{{ $e->place }}</dd>@endif
                 @if ($e->format)<dt>{{ __('catalog.format') }}</dt><dd>{{ $e->format }}</dd>@endif
                 @if ($e->pages)<dt>{{ __('catalog.pages') }}</dt><dd>{{ $e->pages }}</dd>@endif
@@ -88,7 +91,7 @@
     @endif
 </div>
 @empty
-    <div class="card"><p class="muted">{{ __('catalog.no_editions') }}</p></div>
+    <div class="card"><p class="muted">{{ $mag ? __('catalog.no_issues') : __('catalog.no_editions') }}</p></div>
 @endforelse
-@if ($canEdit)<p><a class="btn secondary" href="{{ route('editions.create', [$library, $work]) }}"><x-icon name="plus" />{{ __('catalog.add_edition') }}</a></p>@endif
+@if ($canEdit)<p><a class="btn secondary" href="{{ route('editions.create', [$library, $work]) }}"><x-icon name="plus" />{{ $mag ? __('catalog.add_issue') : __('catalog.add_edition') }}</a></p>@endif
 @endsection
