@@ -26,7 +26,7 @@ return [
         'confirm_password' => 'Confirma tu contraseña', 'totp_on' => 'Verificación en dos pasos activada.', 'totp_off' => 'Verificación en dos pasos no activada.',
         'codes_left' => 'Códigos de recuperación disponibles: :n.', 'regenerate_codes' => 'Generar nuevos códigos',
     ],
-    'dashboard' => ['hello' => 'Hola, :name', 'libraries' => 'Tus bibliotecas', 'none' => 'Todavía no perteneces a ninguna biblioteca. Pide acceso a un administrador.'],
+    'dashboard' => ['hello' => 'Hola, :name', 'search_in' => 'Busca en :name', 'stat_works' => 'obras', 'stat_reading' => 'leyendo ahora', 'stat_loans' => 'prestados', 'stat_maps' => 'mapas', 'works_n' => '{0} Sin obras|{1} :n obra|[2,*] :n obras', 'libraries' => 'Tus bibliotecas', 'none' => 'Todavía no perteneces a ninguna biblioteca. Pide acceso a un administrador.'],
     'library' => ['catalog_soon' => 'El catálogo estará disponible en la fase 2.', 'no_catalog_access' => 'No eres miembro de esta biblioteca: puedes gestionar sus miembros, pero no ves su catálogo.'],
     'libraries' => ['new' => 'Nueva biblioteca'],
     'members' => [
