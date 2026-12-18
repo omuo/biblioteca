@@ -7,6 +7,7 @@ use App\Models\Copy;
 use App\Models\Edition;
 use App\Models\Library;
 use App\Models\Location;
+use App\Models\Reading;
 use App\Models\Work;
 use App\Support\Audit;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class WorkController extends CatalogController
 
         if ($q !== '') {
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q).'%';
-            $works->where(function ($w) use ($like, $q) {
+            $works->where(function ($w) use ($like) {
                 $w->where('title', 'like', $like)->orWhere('original_title', 'like', $like)
                     ->orWhere('subtitle', 'like', $like)->orWhere('series', 'like', $like)
                     ->orWhereHas('contributions.person', fn ($p) => $p->where('name', 'like', $like))
@@ -43,6 +44,10 @@ class WorkController extends CatalogController
                 $works->whereHas('editions.copies', fn ($c) => $c->whereIn('location_id', $loc->descendantIds()));
             }
         }
+        $kind = in_array($request->query('tipo'), Work::KINDS, true) ? $request->query('tipo') : null;
+        if ($kind) {
+            $works->where('kind', $kind);
+        }
         if ($request->query('pending')) {
             $works->where('pending', true);
         }
@@ -55,6 +60,7 @@ class WorkController extends CatalogController
             'library' => $library,
             'works' => $works->orderBy('title')->paginate(24)->withQueryString(),
             'q' => $q,
+            'kind' => $kind,
             'categories' => $library->categories()->orderBy('name')->get(),
             'tags' => $library->tags()->orderBy('name')->get(),
             'locations' => Location::paths($library->id),
@@ -63,11 +69,14 @@ class WorkController extends CatalogController
         ]);
     }
 
-    public function create(Library $library)
+    public function create(Request $request, Library $library)
     {
         $this->canEdit($library);
 
-        return view('catalog.work-form', $this->formData($library, new Work, withEdition: true));
+        $work = new Work;
+        $work->kind = in_array($request->query('tipo'), Work::KINDS, true) ? $request->query('tipo') : 'book';
+
+        return view('catalog.work-form', $this->formData($library, $work, withEdition: true));
     }
 
     public function store(Request $request, Library $library)
@@ -76,6 +85,7 @@ class WorkController extends CatalogController
         $data = $this->validated($request, $library, null);
         $work = DB::transaction(function () use ($data, $library, $request) {
             $work = new Work($data['work']);
+            $work->kind = $data['kind'];
             $work->library_id = $library->id;
             $work->created_by = $request->user()->id;
             $work->save();
@@ -114,7 +124,7 @@ class WorkController extends CatalogController
             'work' => $work,
             'canEdit' => $request->user()->can('edit-catalog', $library),
             'locations' => Location::paths($library->id),
-            'reading' => \App\Models\Reading::where('user_id', $request->user()->id)->where('work_id', $work->id)->first(),
+            'reading' => Reading::where('user_id', $request->user()->id)->where('work_id', $work->id)->first(),
             'members' => $library->members()->orderBy('name')->get(['users.id', 'users.name']),
         ]);
     }
@@ -188,6 +198,8 @@ class WorkController extends CatalogController
             'categories' => ['nullable', 'array'],
             'categories.*' => [Rule::exists('categories', 'id')->where('library_id', $library->id)],
             'tags' => ['nullable', 'string', 'max:1000'],
+            'kind' => ['nullable', Rule::in(Work::KINDS)],
+            'issn' => ['nullable', 'string', 'regex:/^\d{4}-?\d{3}[\dXx]$/'],
         ];
         $hasEdition = ! $work && (collect(EditionController::FIELDS)->contains(fn ($f) => filled($request->input($f))) || $request->hasFile('cover'));
         if (! $work) {
@@ -203,8 +215,14 @@ class WorkController extends CatalogController
         $v = $request->validate($rules);
         $v = EditionController::normalize($v);
 
+        if (filled($v['issn'] ?? null)) {
+            $i = strtoupper(str_replace('-', '', $v['issn']));
+            $v['issn'] = substr($i, 0, 4).'-'.substr($i, 4);
+        }
+
         return [
-            'work' => collect($v)->only(['title', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language'])->map(fn ($x) => $x === '' ? null : $x)->all(),
+            'kind' => $work?->kind ?? ($v['kind'] ?? 'book'),
+            'work' => collect($v)->only(['title', 'issn', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language'])->map(fn ($x) => $x === '' ? null : $x)->all(),
             'contributors' => collect($v['contributors'] ?? [])->filter(fn ($c) => filled($c['name'] ?? null))->values()->all(),
             'categories' => $v['categories'] ?? [],
             'tags' => collect(explode(',', (string) ($v['tags'] ?? '')))->map(fn ($t) => trim($t))->filter()->unique(fn ($t) => mb_strtolower($t))->take(30)->all(),

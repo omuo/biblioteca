@@ -2,7 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\Contribution;
 use App\Models\Library;
+use App\Models\Location;
+use Illuminate\Support\Facades\DB;
 use ZipArchive;
 
 /** ZIP de CSV relacionados por identificadores (UTF-8 con BOM, abre bien en Excel). No incluye imágenes. */
@@ -13,26 +16,26 @@ class CatalogExport
     {
         $id = $library->id;
         $tables = [
-            'obras.csv' => [['id', 'titulo', 'subtitulo', 'titulo_original', 'serie', 'volumen_serie', 'idioma', 'resumen', 'pendiente_de_catalogar', 'creada'],
-                fn () => $library->works()->orderBy('id')->get()->map(fn ($w) => [$w->id, $w->title, $w->subtitle, $w->original_title, $w->series, $w->series_volume, $w->language, $w->summary, $w->pending ? 1 : 0, $w->created_at])],
-            'ediciones.csv' => [['id', 'obra_id', 'isbn', 'editorial', 'lugar', 'publicacion', 'numero_edicion', 'formato', 'paginas', 'dimensiones', 'portada_url_origen', 'notas'],
-                fn () => $library->editions()->orderBy('id')->get()->map(fn ($e) => [$e->id, $e->work_id, $e->isbn, $e->publisher, $e->place, $e->published, $e->edition_number, $e->format, $e->pages, $e->dimensions, $e->cover_url, $e->notes])],
+            'obras.csv' => [['id', 'titulo', 'subtitulo', 'titulo_original', 'serie', 'volumen_serie', 'idioma', 'resumen', 'pendiente_de_catalogar', 'creada', 'tipo', 'issn'],
+                fn () => $library->works()->orderBy('id')->get()->map(fn ($w) => [$w->id, $w->title, $w->subtitle, $w->original_title, $w->series, $w->series_volume, $w->language, $w->summary, $w->pending ? 1 : 0, $w->created_at, $w->kind, $w->issn])],
+            'ediciones.csv' => [['id', 'obra_id', 'isbn', 'editorial', 'lugar', 'publicacion', 'numero_edicion', 'volumen', 'numero', 'formato', 'paginas', 'dimensiones', 'portada_url_origen', 'notas'],
+                fn () => $library->editions()->orderBy('id')->get()->map(fn ($e) => [$e->id, $e->work_id, $e->isbn, $e->publisher, $e->place, $e->published, $e->edition_number, $e->volume, $e->issue_number, $e->format, $e->pages, $e->dimensions, $e->cover_url, $e->notes])],
             'ejemplares.csv' => [['id', 'edicion_id', 'ubicacion_id', 'estado', 'disponibilidad', 'fecha_adquisicion', 'procedencia', 'notas'],
                 fn () => $library->copies()->orderBy('id')->get()->map(fn ($c) => [$c->id, $c->edition_id, $c->location_id, $c->condition, $c->availability, $c->acquired_on?->format('Y-m-d'), $c->acquired_from, $c->notes])],
             'personas.csv' => [['id', 'nombre'], fn () => $library->people()->orderBy('id')->get(['id', 'name'])->map(fn ($p) => [$p->id, $p->name])],
             'colaboraciones.csv' => [['obra_id', 'persona_id', 'funcion', 'orden'],
-                fn () => \App\Models\Contribution::whereIn('work_id', $library->works()->select('id'))->orderBy('work_id')->orderBy('position')->get()->map(fn ($c) => [$c->work_id, $c->person_id, $c->role, $c->position])],
+                fn () => Contribution::whereIn('work_id', $library->works()->select('id'))->orderBy('work_id')->orderBy('position')->get()->map(fn ($c) => [$c->work_id, $c->person_id, $c->role, $c->position])],
             'categorias.csv' => [['id', 'nombre'], fn () => $library->categories()->orderBy('id')->get(['id', 'name'])->map(fn ($c) => [$c->id, $c->name])],
             'obra_categoria.csv' => [['obra_id', 'categoria_id'],
-                fn () => \Illuminate\Support\Facades\DB::table('category_work')->whereIn('work_id', $library->works()->select('id'))->get()->map(fn ($r) => [$r->work_id, $r->category_id])],
+                fn () => DB::table('category_work')->whereIn('work_id', $library->works()->select('id'))->get()->map(fn ($r) => [$r->work_id, $r->category_id])],
             'etiquetas.csv' => [['id', 'nombre'], fn () => $library->tags()->orderBy('id')->get(['id', 'name'])->map(fn ($t) => [$t->id, $t->name])],
             'obra_etiqueta.csv' => [['obra_id', 'etiqueta_id'],
-                fn () => \Illuminate\Support\Facades\DB::table('tag_work')->whereIn('work_id', $library->works()->select('id'))->get()->map(fn ($r) => [$r->work_id, $r->tag_id])],
+                fn () => DB::table('tag_work')->whereIn('work_id', $library->works()->select('id'))->get()->map(fn ($r) => [$r->work_id, $r->tag_id])],
             'ubicaciones.csv' => [['id', 'padre_id', 'nombre', 'ruta_completa'],
                 function () use ($id) {
-                    $paths = \App\Models\Location::paths($id);
+                    $paths = Location::paths($id);
 
-                    return \App\Models\Location::where('library_id', $id)->orderBy('id')->get()->map(fn ($l) => [$l->id, $l->parent_id, $l->name, $paths[$l->id] ?? $l->name]);
+                    return Location::where('library_id', $id)->orderBy('id')->get()->map(fn ($l) => [$l->id, $l->parent_id, $l->name, $paths[$l->id] ?? $l->name]);
                 }],
         ];
 
@@ -69,6 +72,7 @@ class CatalogExport
     private static function cell(mixed $v): string
     {
         $s = (string) ($v ?? '');
+
         // Evita la inyección de fórmulas al abrir el CSV en una hoja de cálculo.
         return $s !== '' && strpbrk($s[0], "=+-@\t\r") !== false && ! is_numeric($s) ? "'".$s : $s;
     }

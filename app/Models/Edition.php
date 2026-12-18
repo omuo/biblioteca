@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['isbn', 'publisher', 'place', 'published', 'edition_number', 'format', 'pages', 'dimensions', 'cover_path', 'cover_url', 'notes'])]
+#[Fillable(['isbn', 'publisher', 'place', 'published', 'edition_number', 'volume', 'issue_number', 'format', 'pages', 'dimensions', 'cover_path', 'cover_url', 'notes'])]
 class Edition extends Model
 {
     use SoftDeletes;
@@ -25,6 +25,14 @@ class Edition extends Model
 
     public function label(): string
     {
+        if ($this->work?->kind === 'magazine') {
+            return collect([
+                $this->volume ? __('catalog.volume_short', ['v' => $this->volume]) : null,
+                $this->issue_number ? __('catalog.issue_short', ['n' => $this->issue_number]) : null,
+                $this->published,
+            ])->filter()->implode(' · ') ?: __('catalog.edition.unnamed');
+        }
+
         return collect([$this->publisher, $this->published, $this->edition_number])->filter()->implode(' · ') ?: __('catalog.edition.unnamed');
     }
 }

@@ -3,7 +3,7 @@
 @section('content')
 <x-page-header :title="$library->name">
     <x-slot:actions>
-        @if ($canEdit)<a class="btn" href="{{ route('works.create', $library) }}"><x-icon name="plus" />{{ __('catalog.add') }}</a><a class="btn secondary" href="{{ route('import', $library) }}">{{ __('catalog.import_link') }}</a>@endif
+        @if ($canEdit)<a class="btn" href="{{ route('works.create', $library) }}"><x-icon name="plus" />{{ __('catalog.add') }}</a><a class="btn secondary" href="{{ route('works.create', [$library, 'tipo' => 'magazine']) }}">{{ __('catalog.add_magazine') }}</a><a class="btn secondary" href="{{ route('import', $library) }}">{{ __('catalog.import_link') }}</a>@endif
         <a class="btn secondary" href="{{ route('loans.index', $library) }}">{{ __('loans.title') }}</a>
         <a class="btn secondary" href="{{ route('readings.index', $library) }}">{{ __('readings.title') }}</a>
         <a class="btn secondary" href="{{ route('organize', $library) }}">{{ __('catalog.organize') }}</a>
@@ -19,6 +19,8 @@
         <button type="submit">{{ __('app.search') }}</button>
     </div>
     <div class="filter-row">
+        <div><label for="tipo">{{ __('catalog.kind') }}</label>
+            <select name="tipo" id="tipo"><option value="">{{ __('catalog.all_kinds') }}</option>@foreach (\App\Models\Work::KINDS as $k)<option value="{{ $k }}" @selected($kind === $k)>{{ __('catalog.kinds.'.$k) }}</option>@endforeach</select></div>
         <div><label for="category">{{ __('catalog.categories') }}</label>
             <select name="category" id="category"><option value="">{{ __('catalog.all') }}</option>@foreach ($categories as $c)<option value="{{ $c->id }}" @selected(request('category') == $c->id)>{{ $c->name }}</option>@endforeach</select></div>
         <div><label for="tag">{{ __('catalog.tags') }}</label>
@@ -44,6 +46,7 @@
                     <strong>{{ $w->title }}</strong>
                     @if ($w->creditLine())<span class="muted">{{ $w->creditLine() }}</span>@endif
                     <span>
+                        @if ($w->kind === 'magazine')<span class="badge accent">{{ __('catalog.kinds.magazine') }}</span>@endif
                         @if ($w->pending)<span class="badge warn">{{ __('catalog.pending') }}</span>@endif
                         <span class="badge">{{ trans_choice('catalog.copies_n', $copies, ['n' => $copies]) }}</span>
                     </span>

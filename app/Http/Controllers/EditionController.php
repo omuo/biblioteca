@@ -10,12 +10,10 @@ use App\Support\Isbn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class EditionController extends CatalogController
 {
-    public const FIELDS = ['isbn', 'publisher', 'place', 'published', 'edition_number', 'format', 'pages', 'dimensions', 'notes'];
+    public const FIELDS = ['isbn', 'publisher', 'place', 'published', 'edition_number', 'volume', 'issue_number', 'format', 'pages', 'dimensions', 'notes'];
 
     public static function rules(Library $library, ?Edition $edition): array
     {
@@ -37,6 +35,8 @@ class EditionController extends CatalogController
             'place' => ['nullable', 'string', 'max:255'],
             'published' => ['nullable', 'string', 'max:20'],
             'edition_number' => ['nullable', 'string', 'max:50'],
+            'volume' => ['nullable', 'string', 'max:30'],
+            'issue_number' => ['nullable', 'string', 'max:30'],
             'format' => ['nullable', 'string', 'max:50'],
             'pages' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'dimensions' => ['nullable', 'string', 'max:50'],
