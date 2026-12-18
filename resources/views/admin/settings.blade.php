@@ -5,7 +5,15 @@
 <x-page-header :title="__('app.nav.settings')" />
 <form method="post" action="{{ route('admin.settings.update') }}" class="card">
     @csrf @method('PUT')
-    <h2>{{ __('app.settings.smtp') }}</h2>
+    <h2>{{ __('app.settings.appearance') }}</h2>
+    <p class="muted">{{ __('app.settings.theme_help') }}</p>
+    <fieldset class="swatches">
+        <legend class="sr-only">{{ __('app.settings.appearance') }}</legend>
+        @foreach (\App\Support\Theme::ALL as $t)
+            <label class="swatch"><input type="radio" name="theme" value="{{ $t }}" @checked(old('theme', $s['theme']) === $t)><i class="sw-{{ $t }}"></i>{{ __('app.settings.themes.'.$t) }}</label>
+        @endforeach
+    </fieldset>
+    <h2 class="section-title">{{ __('app.settings.smtp') }}</h2>
     <x-field name="mail_host" :label="__('app.settings.host')" :value="$s['host']" />
     <div class="form-grid">
         <div><x-field name="mail_port" type="number" :label="__('app.settings.port')" :value="$s['port']" /></div>

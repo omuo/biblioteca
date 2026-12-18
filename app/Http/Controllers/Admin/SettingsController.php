@@ -23,6 +23,7 @@ class SettingsController extends Controller
             'password_length' => MailSettings::storedPasswordLength(),
             'from_address' => Setting::get('mail_from_address'), 'from_name' => Setting::get('mail_from_name', config('app.name')),
             'totp_required_readers' => Setting::bool('totp_required_readers', true),
+            'theme' => \App\Support\Theme::current(),
             'has_google_key' => \App\Support\IsbnLookup::googleKey() !== null,
         ]]);
     }
@@ -39,6 +40,7 @@ class SettingsController extends Controller
             'mail_from_name' => ['nullable', 'string', 'max:255'],
             'google_books_key' => ['nullable', 'string', 'max:200', 'regex:/^[A-Za-z0-9_\-]+$/'],
             'clear_google_key' => ['nullable', 'boolean'],
+            'theme' => ['nullable', Rule::in(\App\Support\Theme::ALL)],
         ]);
         if (! empty($data['google_books_key'])) {
             Setting::put('google_books_key', Crypt::encryptString(trim($data['google_books_key'])));
@@ -50,6 +52,9 @@ class SettingsController extends Controller
         }
         if (! empty($data['mail_password'])) {
             Setting::put('mail_password', Crypt::encryptString($data['mail_password']));
+        }
+        if (! empty($data['theme'])) {
+            Setting::put('theme', $data['theme']);
         }
         Setting::put('totp_required_readers', $request->boolean('totp_required_readers') ? '1' : '0');
         Audit::log('settings.updated', null, ['smtp_host' => $data['mail_host'] ?? null, 'totp_required_readers' => $request->boolean('totp_required_readers')]);
