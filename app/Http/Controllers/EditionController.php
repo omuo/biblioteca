@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 class EditionController extends CatalogController
 {
-    public const FIELDS = ['isbn', 'publisher', 'place', 'published', 'edition_number', 'volume', 'issue_number', 'format', 'pages', 'dimensions', 'notes'];
+    public const FIELDS = ['isbn', 'publisher', 'place', 'published', 'edition_number', 'volume', 'issue_number', 'scale', 'area', 'sheet_number', 'format', 'pages', 'dimensions', 'notes'];
 
     public static function rules(Library $library, ?Edition $edition): array
     {
@@ -37,6 +37,9 @@ class EditionController extends CatalogController
             'edition_number' => ['nullable', 'string', 'max:50'],
             'volume' => ['nullable', 'string', 'max:30'],
             'issue_number' => ['nullable', 'string', 'max:30'],
+            'scale' => ['nullable', 'string', 'max:30', 'regex:/^\s*(1\s*:\s*)?[\d.,\s]+$/'],
+            'area' => ['nullable', 'string', 'max:255'],
+            'sheet_number' => ['nullable', 'string', 'max:30'],
             'format' => ['nullable', 'string', 'max:50'],
             'pages' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'dimensions' => ['nullable', 'string', 'max:50'],
@@ -51,6 +54,11 @@ class EditionController extends CatalogController
         if (array_key_exists('isbn', $v)) {
             $i = Isbn::clean($v['isbn']);
             $v['isbn'] = $i ? Isbn::to13($i) : null;
+        }
+
+        if (filled($v['scale'] ?? null)) {
+            // Solo el divisor: «1:25.000» y «25 000» se guardan como 25000.
+            $v['scale'] = preg_replace('/\D+/', '', preg_replace('/^\s*1\s*:/', '', $v['scale']));
         }
 
         return $v;

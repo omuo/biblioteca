@@ -30,8 +30,8 @@
 
 @include('readings._card', ['reading' => $reading])
 
-@php $mag = $work->kind === 'magazine'; @endphp
-<h2>{{ $mag ? __('catalog.issues') : __('catalog.editions') }}</h2>
+@php $mag = $work->kind === 'magazine'; $map = $work->kind === 'map'; @endphp
+<h2>{{ $mag ? __('catalog.issues') : ($map ? __('catalog.sheets') : __('catalog.editions')) }}</h2>
 @forelse ($work->editions as $e)
 <div class="card edition">
     <div class="edition-head">
@@ -41,6 +41,9 @@
             <dl class="kv">
                 @if ($e->isbn)<dt>ISBN</dt><dd>{{ $e->isbn }}</dd>@endif
                 @if ($e->publisher && $mag)<dt>{{ __('catalog.publisher') }}</dt><dd>{{ $e->publisher }}</dd>@endif
+                @if ($e->scale)<dt>{{ __('catalog.scale') }}</dt><dd>{{ $e->scaleLabel() }}</dd>@endif
+                @if ($e->area)<dt>{{ __('catalog.area') }}</dt><dd>{{ $e->area }}</dd>@endif
+                @if ($e->publisher && $map)<dt>{{ __('catalog.map_publisher') }}</dt><dd>{{ $e->publisher }}</dd>@endif
                 @if ($e->place)<dt>{{ __('catalog.place') }}</dt><dd>{{ $e->place }}</dd>@endif
                 @if ($e->format)<dt>{{ __('catalog.format') }}</dt><dd>{{ $e->format }}</dd>@endif
                 @if ($e->pages)<dt>{{ __('catalog.pages') }}</dt><dd>{{ $e->pages }}</dd>@endif
@@ -91,7 +94,7 @@
     @endif
 </div>
 @empty
-    <div class="card"><p class="muted">{{ $mag ? __('catalog.no_issues') : __('catalog.no_editions') }}</p></div>
+    <div class="card"><p class="muted">{{ $mag ? __('catalog.no_issues') : ($map ? __('catalog.no_sheets') : __('catalog.no_editions')) }}</p></div>
 @endforelse
-@if ($canEdit)<p><a class="btn secondary" href="{{ route('editions.create', [$library, $work]) }}"><x-icon name="plus" />{{ $mag ? __('catalog.add_issue') : __('catalog.add_edition') }}</a></p>@endif
+@if ($canEdit)<p><a class="btn secondary" href="{{ route('editions.create', [$library, $work]) }}"><x-icon name="plus" />{{ $mag ? __('catalog.add_issue') : ($map ? __('catalog.add_sheet') : __('catalog.add_edition')) }}</a></p>@endif
 @endsection
