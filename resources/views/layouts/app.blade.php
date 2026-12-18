@@ -7,22 +7,23 @@
 <meta name="color-scheme" content="light">
 <title>@yield('title') · {{ config('app.name') }}</title>
 <link rel="icon" href="{{ asset('favicon.ico') }}">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=4">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=5">
 </head>
 <body>
 @php
     $user = auth()->user();
     $showNav = $user && ! View::hasSection('bare');
     $links = $showNav ? array_filter([
-        ['route' => 'dashboard', 'match' => 'dashboard', 'label' => __('app.nav.home')],
-        $user->is_super_admin ? ['route' => 'admin.users.index', 'match' => 'admin.users.*', 'label' => __('app.nav.users')] : null,
-        $user->is_super_admin ? ['route' => 'admin.libraries.index', 'match' => 'admin.libraries.*', 'label' => __('app.nav.libraries')] : null,
-        $user->is_super_admin ? ['route' => 'admin.audit', 'match' => 'admin.audit', 'label' => __('app.nav.audit')] : null,
-        $user->is_super_admin ? ['route' => 'admin.trash', 'match' => 'admin.trash*', 'label' => __('app.nav.trash')] : null,
-        $user->is_super_admin ? ['route' => 'admin.settings', 'match' => 'admin.settings*', 'label' => __('app.nav.settings')] : null,
-        ['route' => 'profile.edit', 'match' => 'profile.*', 'label' => __('app.nav.profile')],
+        ['route' => 'dashboard', 'match' => 'dashboard', 'icon' => 'home', 'label' => __('app.nav.home')],
+        $user->is_super_admin ? ['route' => 'admin.users.index', 'match' => 'admin.users.*', 'icon' => 'users', 'label' => __('app.nav.users')] : null,
+        $user->is_super_admin ? ['route' => 'admin.libraries.index', 'match' => 'admin.libraries.*', 'icon' => 'library', 'label' => __('app.nav.libraries')] : null,
+        $user->is_super_admin ? ['route' => 'admin.audit', 'match' => 'admin.audit', 'icon' => 'shield', 'label' => __('app.nav.audit')] : null,
+        $user->is_super_admin ? ['route' => 'admin.trash', 'match' => 'admin.trash*', 'icon' => 'trash', 'label' => __('app.nav.trash')] : null,
+        $user->is_super_admin ? ['route' => 'admin.settings', 'match' => 'admin.settings*', 'icon' => 'settings', 'label' => __('app.nav.settings')] : null,
+        ['route' => 'profile.edit', 'match' => 'profile.*', 'icon' => 'user', 'label' => __('app.nav.profile')],
     ]) : [];
 @endphp
+<div class="shell @if($showNav) has-nav @endif">
 <header class="topbar">
     <div class="topbar-inner">
         <a class="brand" href="{{ $user ? route('dashboard') : url('/') }}"><x-icon name="book" />{{ config('app.name') }}</a>
@@ -32,12 +33,12 @@
             <div class="nav-panel">
                 <nav class="nav-links" aria-label="{{ __('ui.menu') }}">
                     @foreach ($links as $l)
-                        <a href="{{ route($l['route']) }}" @if(request()->routeIs($l['match'])) aria-current="page" @endif>{{ $l['label'] }}</a>
+                        <a href="{{ route($l['route']) }}" @if(request()->routeIs($l['match'])) aria-current="page" @endif><x-icon name="{{ $l['icon'] }}" />{{ $l['label'] }}</a>
                     @endforeach
                 </nav>
                 <div class="nav-user">
-                    <span class="who">{{ $user->name }}</span>
-                    <form method="post" action="{{ route('logout') }}">@csrf<button class="secondary small" type="submit">{{ __('app.nav.logout') }}</button></form>
+                    <span class="who"><span class="avatar">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>{{ $user->name }}</span>
+                    <form method="post" action="{{ route('logout') }}">@csrf<button class="secondary small" type="submit"><x-icon name="logout" />{{ __('app.nav.logout') }}</button></form>
                 </div>
             </div>
         @else
@@ -54,5 +55,6 @@
     @if (session('warning'))<div class="flash warn" role="alert"><x-icon name="alert" /><div>{{ session('warning') }}</div></div>@endif
     @yield('content')
 </main>
+</div>
 </body>
 </html>

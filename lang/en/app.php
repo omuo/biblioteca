@@ -26,7 +26,7 @@ return [
         'confirm_password' => 'Confirm your password', 'totp_on' => 'Two-step verification is enabled.', 'totp_off' => 'Two-step verification is not enabled.',
         'codes_left' => 'Recovery codes left: :n.', 'regenerate_codes' => 'Generate new codes',
     ],
-    'dashboard' => ['hello' => 'Hello, :name', 'libraries' => 'Your libraries', 'none' => 'You do not belong to any library yet. Ask an administrator for access.'],
+    'dashboard' => ['hello' => 'Hello, :name', 'search_in' => 'Search in :name', 'stat_works' => 'works', 'stat_reading' => 'reading now', 'stat_loans' => 'on loan', 'stat_maps' => 'maps', 'works_n' => '{0} No works|{1} :n work|[2,*] :n works', 'libraries' => 'Your libraries', 'none' => 'You do not belong to any library yet. Ask an administrator for access.'],
     'library' => ['catalog_soon' => 'The catalogue will arrive in phase 2.', 'no_catalog_access' => 'You are not a member of this library: you can manage its members but cannot see its catalogue.'],
     'libraries' => ['new' => 'New library'],
     'members' => [
