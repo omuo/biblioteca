@@ -43,7 +43,7 @@
     @if ($withEdition)
         <h2 class="section-title">{{ $mag ? __('catalog.first_issue') : ($map ? __('catalog.first_sheet') : __('catalog.first_edition')) }}</h2>
         <p class="muted">{{ $mag ? __('catalog.first_issue_help') : ($map ? __('catalog.first_sheet_help') : __('catalog.first_edition_help')) }}</p>
-        @include('catalog._edition-fields', ['edition' => new \App\Models\Edition, 'kind' => $work->kind])
+        @include('catalog._edition-fields', ['edition' => $edition ?? new \App\Models\Edition, 'kind' => $work->kind])
         <label class="check"><input type="checkbox" name="add_copy" value="1" @checked(old('add_copy', true))> {{ $mag ? __('catalog.i_have_issue') : ($map ? __('catalog.i_have_sheet') : __('catalog.i_have_copy')) }}</label>
         <div class="form-grid">
             <div><label for="location_id">{{ __('catalog.location') }}</label>

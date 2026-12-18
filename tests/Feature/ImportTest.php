@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Models\Copy;
 use App\Models\Edition;
 use App\Models\Library;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\Work;
 use App\Support\IsbnLookup;
 use App\Support\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -23,6 +25,7 @@ class ImportTest extends TestCase
         parent::setUp();
         $this->markInstalled();
         Storage::fake('local');
+        Http::preventStrayRequests(); // ninguna prueba debe salir a internet (BNE incluido)
     }
 
     private function member(Library $library, string $role): User
@@ -138,7 +141,7 @@ class ImportTest extends TestCase
     {
         $lib = Library::create(['name' => 'Casa']);
         $this->member($lib, 'editor');
-        \App\Models\Setting::put('google_books_key', \Illuminate\Support\Facades\Crypt::encryptString('ABC_key-1'));
+        Setting::put('google_books_key', Crypt::encryptString('ABC_key-1'));
         Http::fake([
             'www.googleapis.com/*' => Http::response(['error' => ['code' => 429]], 429),
             'openlibrary.org/*' => Http::response([], 404),

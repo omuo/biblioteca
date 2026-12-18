@@ -72,4 +72,9 @@ return [
     'add_sheet' => 'Añadir hoja',
     'edit_sheet' => 'Editar hoja',
     'no_sheets' => 'Este mapa aún no tiene hojas.',
+    'search_link' => 'Buscar por título y autor',
+    'search_title' => 'Buscar por título y autor',
+    'search_help' => 'Para obras sin ISBN. Consulta la Biblioteca Nacional de España y Google Books. Elige un resultado para rellenar el formulario de alta; podrás corregirlo antes de guardar.',
+    'author' => 'Autor',
+    'use_data' => 'Usar estos datos',
 ];

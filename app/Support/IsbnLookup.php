@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Setting;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -20,7 +22,7 @@ class IsbnLookup
     public function find(string $isbn): ?array
     {
         $this->notes = [];
-        foreach (['Google Books' => fn () => $this->googleBooks($isbn), 'Open Library' => fn () => $this->openLibrary($isbn)] as $name => $source) {
+        foreach (['BNE' => fn () => (new BneSru)->byIsbn($isbn), 'Google Books' => fn () => $this->googleBooks($isbn), 'Open Library' => fn () => $this->openLibrary($isbn)] as $name => $source) {
             try {
                 $r = $source();
                 $this->notes[$name] ??= $r ? 'ok' : 'sin resultados';
@@ -36,15 +38,69 @@ class IsbnLookup
         return null;
     }
 
+    /**
+     * Búsqueda por título y/o autor (para obras sin ISBN). Devuelve sugerencias de BNE y Google Books;
+     * una fuente caída se anota en $notes y no impide ver las demás.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function search(?string $title, ?string $author): array
+    {
+        $this->notes = [];
+        $all = [];
+        foreach (['BNE' => fn () => (new BneSru)->search($title, $author), 'Google Books' => fn () => $this->googleSearch($title, $author)] as $name => $source) {
+            try {
+                $r = $source();
+                $this->notes[$name] ??= $r ? 'ok' : 'sin resultados';
+                $all = array_merge($all, $r);
+            } catch (\Throwable $e) {
+                $this->notes[$name] = 'no se pudo consultar ('.class_basename($e).')';
+            }
+        }
+
+        return $all;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function googleSearch(?string $title, ?string $author): array
+    {
+        $q = trim(implode(' ', array_filter([
+            filled($title) ? 'intitle:'.str_replace('"', '', $title) : null,
+            filled($author) ? 'inauthor:'.str_replace('"', '', $author) : null,
+        ])));
+        $res = Http::timeout(8)->acceptJson()->get('https://www.googleapis.com/books/v1/volumes', array_filter(['q' => $q, 'maxResults' => 10, 'key' => self::googleKey()]));
+        if (! $res->successful()) {
+            $this->notes['Google Books'] = 'error HTTP '.$res->status();
+
+            return [];
+        }
+        $out = [];
+        foreach ($res->json('items') ?? [] as $item) {
+            $v = $item['volumeInfo'] ?? [];
+            if (empty($v['title'])) {
+                continue;
+            }
+            $isbn = collect($v['industryIdentifiers'] ?? [])->firstWhere('type', 'ISBN_13')['identifier'] ?? collect($v['industryIdentifiers'] ?? [])->firstWhere('type', 'ISBN_10')['identifier'] ?? null;
+            $out[] = [
+                'title' => $v['title'], 'subtitle' => $v['subtitle'] ?? null, 'authors' => array_values($v['authors'] ?? []),
+                'publisher' => $v['publisher'] ?? null, 'published' => isset($v['publishedDate']) ? substr($v['publishedDate'], 0, 10) : null,
+                'pages' => $v['pageCount'] ?? null, 'language' => $v['language'] ?? null, 'summary' => $v['description'] ?? null,
+                'isbn' => $isbn ? Isbn::clean($isbn) : null, 'cover_url' => null, 'source' => 'Google Books',
+            ];
+        }
+
+        return $out;
+    }
+
     public static function googleKey(): ?string
     {
         if ($k = config('services.google_books.key')) {
             return $k;
         }
         try {
-            $v = \App\Models\Setting::get('google_books_key');
+            $v = Setting::get('google_books_key');
 
-            return $v ? \Illuminate\Support\Facades\Crypt::decryptString($v) : null;
+            return $v ? Crypt::decryptString($v) : null;
         } catch (\Throwable) {
             return null;
         }

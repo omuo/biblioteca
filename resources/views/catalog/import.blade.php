@@ -3,6 +3,7 @@
 @section('content')
 <p class="breadcrumb"><a href="{{ route('works.index', $library) }}">{{ $library->name }}</a></p>
 <x-page-header :title="__('catalog.import_title')" />
+<p><a class="btn secondary" href="{{ route('search', $library) }}">{{ __('catalog.search_link') }}</a></p>
 <p class="lead">{{ __('catalog.import_help', ['max' => $max]) }}</p>
 <form class="card" method="post" action="{{ route('import.preview', $library) }}" id="isbn-form">
     @csrf

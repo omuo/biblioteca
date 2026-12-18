@@ -72,4 +72,9 @@ return [
     'add_sheet' => 'Add sheet',
     'edit_sheet' => 'Edit sheet',
     'no_sheets' => 'This map has no sheets yet.',
+    'search_link' => 'Search by title and author',
+    'search_title' => 'Search by title and author',
+    'search_help' => 'For works without an ISBN. Searches the Spanish National Library (BNE) and Google Books. Pick a result to pre-fill the new-book form; you can correct it before saving.',
+    'author' => 'Author',
+    'use_data' => 'Use this data',
 ];
