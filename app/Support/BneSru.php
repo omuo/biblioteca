@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Consulta el catálogo de la Biblioteca Nacional de España por SRU 1.2 (MARCXML).
+ * Los resultados son sugerencias: nunca se guardan sin confirmación del usuario.
+ *
+ * @see https://bne.es/en/profiles/librarians/record-supply/descarga-sru
+ */
+class BneSru
+{
+    public const ENDPOINT = 'https://catalogo.bne.es/view/sru/34BNE_INST';
+
+    /** @return array<string, mixed>|null */
+    public function byIsbn(string $isbn): ?array
+    {
+        return $this->query('alma.isbn="'.$this->cql($isbn).'"', 1)[0] ?? null;
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function search(?string $title, ?string $author, int $max = 10): array
+    {
+        $parts = [];
+        if (filled($title)) {
+            $parts[] = 'alma.title="'.$this->cql($title).'"';
+        }
+        if (filled($author)) {
+            $parts[] = 'alma.creator="'.$this->cql($author).'"';
+        }
+
+        return $parts ? $this->query(implode(' and ', $parts), $max) : [];
+    }
+
+    /** Escapa lo que CQL trata como especial dentro de comillas. */
+    private function cql(string $v): string
+    {
+        return trim(str_replace(['\\', '"', '*', '?', '^'], ['\\\\', '\\"', '\\*', '\\?', '\\^'], $v));
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function query(string $cql, int $max): array
+    {
+        $res = Http::timeout(10)->get(self::ENDPOINT, [
+            'version' => '1.2', 'operation' => 'searchRetrieve', 'query' => $cql,
+            'recordSchema' => 'marcxml', 'startRecord' => 1, 'maximumRecords' => $max,
+        ]);
+        if (! $res->successful()) {
+            throw new \RuntimeException('HTTP '.$res->status());
+        }
+
+        return self::parse($res->body());
+    }
+
+    /** @return list<array<string, mixed>> */
+    public static function parse(string $xml): array
+    {
+        $dom = new \DOMDocument;
+        $prev = libxml_use_internal_errors(true);
+        $ok = $dom->loadXML($xml, LIBXML_NONET | LIBXML_NOBLANKS);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+        if (! $ok) {
+            return [];
+        }
+        $xp = new \DOMXPath($dom);
+        $out = [];
+        foreach ($xp->query('//*[local-name()="recordData"]/*[local-name()="record"]') as $rec) {
+            $r = self::fromMarc($xp, $rec);
+            if (filled($r['title'])) {
+                $out[] = $r;
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> */
+    private static function subs(\DOMXPath $xp, \DOMNode $rec, string $tag, string $code): array
+    {
+        $vals = [];
+        foreach ($xp->query('*[local-name()="datafield"][@tag="'.$tag.'"]/*[local-name()="subfield"][@code="'.$code.'"]', $rec) as $n) {
+            $vals[] = trim($n->textContent);
+        }
+
+        return $vals;
+    }
+
+    private static function clean(?string $v): ?string
+    {
+        $v = trim((string) $v);
+        $v = trim(preg_replace('/\s*[\/:;,=]\s*$/u', '', $v));
+
+        return $v === '' ? null : $v;
+    }
+
+    /** «Cervantes Saavedra, Miguel de» → «Miguel de Cervantes Saavedra». */
+    private static function name(string $v): string
+    {
+        $v = rtrim(trim($v), ' ,.');
+        if (str_contains($v, ',')) {
+            [$last, $first] = array_map('trim', explode(',', $v, 2));
+            $v = trim($first.' '.$last);
+        }
+
+        return $v;
+    }
+
+    /** @return array<string, mixed> */
+    private static function fromMarc(\DOMXPath $xp, \DOMNode $rec): array
+    {
+        $authors = [];
+        foreach (['100', '700'] as $tag) {
+            foreach (self::subs($xp, $rec, $tag, 'a') as $a) {
+                $authors[] = self::name($a);
+            }
+        }
+        $publisher = self::subs($xp, $rec, '264', 'b')[0] ?? self::subs($xp, $rec, '260', 'b')[0] ?? null;
+        $date = self::subs($xp, $rec, '264', 'c')[0] ?? self::subs($xp, $rec, '260', 'c')[0] ?? null;
+        $pages = self::subs($xp, $rec, '300', 'a')[0] ?? null;
+        $lang = self::subs($xp, $rec, '041', 'a')[0] ?? null;
+        $isbn = self::subs($xp, $rec, '020', 'a')[0] ?? null;
+
+        return [
+            'title' => self::clean(self::subs($xp, $rec, '245', 'a')[0] ?? null),
+            'subtitle' => self::clean(self::subs($xp, $rec, '245', 'b')[0] ?? null),
+            'authors' => array_values(array_unique(array_filter($authors))),
+            'publisher' => self::clean($publisher),
+            'published' => preg_match('/\b(1\d{3}|20\d{2})\b/', (string) $date, $m) ? $m[1] : null,
+            'pages' => preg_match('/\b(\d{1,5})\b/', (string) $pages, $m) ? (int) $m[1] : null,
+            'language' => $lang ? substr($lang, 0, 3) : null,
+            'summary' => self::subs($xp, $rec, '520', 'a')[0] ?? null,
+            'isbn' => $isbn ? Isbn::clean($isbn) : null,
+            'cover_url' => null,
+            'source' => 'BNE',
+        ];
+    }
+}

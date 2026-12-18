@@ -76,7 +76,19 @@ class WorkController extends CatalogController
         $work = new Work;
         $work->kind = in_array($request->query('tipo'), Work::KINDS, true) ? $request->query('tipo') : 'book';
 
-        return view('catalog.work-form', $this->formData($library, $work, withEdition: true));
+        $data = $this->formData($library, $work, withEdition: true);
+        if ($request->boolean('prefill')) {
+            $q = fn (string $k, int $max) => mb_substr(trim((string) $request->query($k)), 0, $max) ?: null;
+            $work->fill(['title' => $q('title', 255), 'subtitle' => $q('subtitle', 255), 'language' => $q('language', 10), 'summary' => $q('summary', 10000)]);
+            $names = array_slice(array_filter(array_map('trim', explode('|', (string) $request->query('authors')))), 0, 10);
+            $data['rows'] = old('contributors', array_map(fn ($n) => ['name' => mb_substr($n, 0, 255), 'role' => 'author'], $names) ?: $data['rows']);
+            $data['edition'] = new Edition(array_filter([
+                'isbn' => $q('isbn', 30), 'publisher' => $q('publisher', 255), 'published' => $q('published', 20),
+                'pages' => ctype_digit((string) $request->query('pages')) ? (int) $request->query('pages') : null,
+            ]));
+        }
+
+        return view('catalog.work-form', $data);
     }
 
     public function store(Request $request, Library $library)

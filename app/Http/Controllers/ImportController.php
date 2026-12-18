@@ -27,6 +27,18 @@ class ImportController extends CatalogController
         return view('catalog.import', ['library' => $library, 'max' => self::MAX_PER_BATCH]);
     }
 
+    /** Búsqueda por título y autor en BNE y Google Books; cada resultado lleva al formulario de alta ya rellenado. */
+    public function search(Request $request, Library $library, IsbnLookup $lookup)
+    {
+        $this->canEdit($library);
+        $v = $request->validate(['title' => ['nullable', 'string', 'max:200'], 'author' => ['nullable', 'string', 'max:200']]);
+        $searched = filled($v['title'] ?? null) || filled($v['author'] ?? null);
+        $results = $searched ? $lookup->search($v['title'] ?? null, $v['author'] ?? null) : [];
+
+        return view('catalog.search', ['library' => $library, 'results' => $results, 'notes' => $lookup->notes, 'searched' => $searched,
+            'title' => $v['title'] ?? '', 'author' => $v['author'] ?? '']);
+    }
+
     public function preview(Request $request, Library $library, IsbnLookup $lookup)
     {
         $this->canEdit($library);

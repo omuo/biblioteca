@@ -6,9 +6,9 @@ use App\Http\Controllers\CatalogTrashController;
 use App\Http\Controllers\CopyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EditionController;
-use App\Http\Controllers\InstallController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\OrganizeController;
@@ -69,6 +69,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
         Route::prefix('bibliotecas/{library}')->scopeBindings()->group(function () {
             Route::get('catalogo', [WorkController::class, 'index'])->name('works.index');
             Route::get('catalogo/importar', [ImportController::class, 'form'])->name('import');
+            Route::get('catalogo/buscar', [ImportController::class, 'search'])->name('search');
             Route::post('catalogo/importar', [ImportController::class, 'preview'])->name('import.preview');
             Route::post('catalogo/importar/guardar', [ImportController::class, 'store'])->name('import.store');
             Route::get('catalogo/nueva', [WorkController::class, 'create'])->name('works.create');
