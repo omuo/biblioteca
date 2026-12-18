@@ -192,6 +192,16 @@ class AdminTest extends TestCase
         $this->assertStringNotContainsString('smtp-secret', json_encode(AuditLog::all()->toArray()));
     }
 
+    public function test_admin_can_change_theme_color(): void
+    {
+        $this->login(['is_super_admin' => true]);
+        $base = ['mail_scheme' => 'smtp'];
+        $this->put('/admin/settings', $base + ['theme' => 'green'])->assertRedirect();
+        $this->get('/admin/settings')->assertOk()->assertSee('data-theme="green"', false);
+        $this->put('/admin/settings', $base + ['theme' => 'neon'])->assertSessionHasErrors('theme');
+        $this->assertSame('green', Setting::get('theme'));
+    }
+
     public function test_test_mail_shows_real_smtp_error_without_password(): void
     {
         $this->login(['is_super_admin' => true]);

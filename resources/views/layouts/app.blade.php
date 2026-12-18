@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" data-theme="{{ \App\Support\Theme::current() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light">
 <title>@yield('title') · {{ config('app.name') }}</title>
 <link rel="icon" href="{{ asset('favicon.ico') }}">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=5">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=6">
 </head>
 <body>
 @php
