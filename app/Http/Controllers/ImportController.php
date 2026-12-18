@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Edition;
 use App\Models\Library;
 use App\Models\Location;
+use App\Models\Subject;
 use App\Models\Work;
 use App\Support\Audit;
+use App\Support\BneSru;
 use App\Support\Isbn;
 use App\Support\IsbnLookup;
 use Illuminate\Http\Request;
@@ -19,6 +21,8 @@ use Illuminate\Validation\Rule;
 class ImportController extends CatalogController
 {
     private const MAX_PER_BATCH = 25;
+
+    private const MAX_MARC_RECORDS = 200;
 
     public function form(Library $library)
     {
@@ -72,7 +76,7 @@ class ImportController extends CatalogController
             }
             $found = $lookup->find($key);
             $rows[] = $found
-                ? array_merge(['isbn' => $key, 'status' => 'found'], $found, ['authors' => implode(', ', $found['authors'] ?? [])])
+                ? array_merge(['isbn' => $key, 'status' => 'found'], $found, self::flatten($found))
                 : ['isbn' => $key, 'status' => 'notfound', 'notes' => $lookup->notes];
         }
 
@@ -82,11 +86,43 @@ class ImportController extends CatalogController
         ]);
     }
 
+    /** Campos de lista a texto editable en la vista previa. */
+    private static function flatten(array $r): array
+    {
+        return ['authors' => implode(', ', $r['authors'] ?? []), 'subjects' => implode('; ', $r['subjects'] ?? [])];
+    }
+
+    /** Importa registros MARCXML (exportados de este programa, de Koha, de la BNE…) pasando por la misma vista previa. */
+    public function previewMarc(Request $request, Library $library)
+    {
+        $this->canEdit($library);
+        $request->validate(['marc' => ['required', 'file', 'max:5120', 'mimes:xml,txt']]);
+        $records = BneSru::parse((string) file_get_contents($request->file('marc')->getRealPath()), 'MARCXML');
+        if (! $records) {
+            return back()->withErrors(['marc' => __('catalog.marc_import_empty')]);
+        }
+
+        $rows = [];
+        $skipped = max(0, count($records) - self::MAX_MARC_RECORDS);
+        foreach (array_slice($records, 0, self::MAX_MARC_RECORDS) as $r) {
+            $isbn = ! empty($r['isbn']) && Isbn::isValid($r['isbn']) ? Isbn::to13($r['isbn']) : null;
+            $dup = $isbn ? $library->editions()->with('work')->where('isbn', $isbn)->first() : null;
+            if ($dup) {
+                $rows[] = ['isbn' => $isbn, 'status' => 'duplicate', 'title' => $dup->work->title, 'work_id' => $dup->work_id];
+
+                continue;
+            }
+            $rows[] = array_merge(['status' => 'found'], $r, ['isbn' => $isbn ?? ''], self::flatten($r));
+        }
+
+        return view('catalog.import-preview', ['library' => $library, 'rows' => $rows, 'skipped' => $skipped, 'locations' => Location::paths($library->id)]);
+    }
+
     public function store(Request $request, Library $library)
     {
         $this->canEdit($library);
         $request->validate([
-            'rows' => ['required', 'array', 'max:'.self::MAX_PER_BATCH],
+            'rows' => ['required', 'array', 'max:'.self::MAX_MARC_RECORDS],
             'location_id' => ['nullable', Rule::exists('locations', 'id')->where('library_id', $library->id)],
         ]);
 
@@ -97,13 +133,15 @@ class ImportController extends CatalogController
                 continue;
             }
             $clean = Isbn::clean($row['isbn'] ?? null);
-            if (! $clean || ! Isbn::isValid($clean)) {
+            // Los registros MARC pueden no traer ISBN; el resto de altas lo exige.
+            $noIsbnOk = ($row['status'] ?? '') === 'found' && ($row['source'] ?? '') === 'MARCXML' && blank($row['isbn'] ?? null) && filled($row['title'] ?? null);
+            if (! $noIsbnOk && (! $clean || ! Isbn::isValid($clean))) {
                 $skipped++;
 
                 continue;
             }
-            $isbn = Isbn::to13($clean);
-            if ($library->editions()->where('isbn', $isbn)->exists()) {
+            $isbn = $noIsbnOk ? null : Isbn::to13($clean);
+            if ($isbn && $library->editions()->where('isbn', $isbn)->exists()) {
                 $skipped++;
 
                 continue;
@@ -113,6 +151,10 @@ class ImportController extends CatalogController
             DB::transaction(function () use ($library, $request, $row, $isbn, $found) {
                 $work = new Work([
                     'title' => $found ? Str::limit(trim($row['title']), 255, '') : 'ISBN '.$isbn,
+                    'series' => $found ? Str::limit($row['series'] ?? '', 255, '') ?: null : null,
+                    'genre' => $found ? Str::limit($row['genre'] ?? '', 100, '') ?: null : null,
+                    'dewey' => $found ? Str::limit($row['dewey'] ?? '', 40, '') ?: null : null,
+                    'udc' => $found ? Str::limit($row['udc'] ?? '', 60, '') ?: null : null,
                     'subtitle' => $found ? Str::limit($row['subtitle'] ?? '', 255, '') ?: null : null,
                     'summary' => $found ? Str::limit($row['summary'] ?? '', 10000, '') ?: null : null,
                     'language' => $found ? Str::limit($row['language'] ?? '', 10, '') ?: null : null,
@@ -123,6 +165,11 @@ class ImportController extends CatalogController
                 $work->save();
 
                 if ($found) {
+                    $subjects = collect(explode(';', (string) ($row['subjects'] ?? '')))->map(fn ($t) => Str::limit(trim($t), 200, ''))->filter()->unique(fn ($t) => mb_strtolower($t))->take(30)->all();
+                    if ($subjects) {
+                        $scheme = ($row['source'] ?? '') === 'BNE' ? 'bne' : (($row['source'] ?? '') === 'MARCXML' ? 'other' : 'own');
+                        Subject::syncNames($library, $work, $subjects, $scheme);
+                    }
                     foreach (array_slice(array_filter(array_map('trim', explode(',', (string) ($row['authors'] ?? '')))), 0, 10) as $i => $name) {
                         $person = $library->people()->firstOrCreate(['name' => Str::limit($name, 255, '')]);
                         $work->contributions()->create(['person_id' => $person->id, 'role' => 'author', 'position' => $i]);
@@ -133,6 +180,10 @@ class ImportController extends CatalogController
                     'isbn' => $isbn,
                     'publisher' => $found ? Str::limit($row['publisher'] ?? '', 255, '') ?: null : null,
                     'published' => $found ? Str::limit($row['published'] ?? '', 20, '') ?: null : null,
+                    'place' => $found ? Str::limit($row['place'] ?? '', 255, '') ?: null : null,
+                    'edition_number' => $found ? Str::limit($row['edition_number'] ?? '', 50, '') ?: null : null,
+                    'illustrations' => $found ? Str::limit($row['illustrations'] ?? '', 100, '') ?: null : null,
+                    'dimensions' => $found ? Str::limit($row['dimensions'] ?? '', 50, '') ?: null : null,
                     'pages' => $found && ctype_digit((string) ($row['pages'] ?? '')) ? min((int) $row['pages'], 100000) ?: null : null,
                 ]);
                 $edition->library_id = $library->id;

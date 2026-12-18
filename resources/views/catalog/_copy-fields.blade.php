@@ -10,6 +10,8 @@
     <div><label>{{ __('catalog.signature') }}<input type="text" name="signature" maxlength="60" value="{{ $copy->signature }}"></label></div>
     <div><label>{{ __('catalog.inventory_number') }}<input type="text" name="inventory_number" maxlength="40" value="{{ $copy->inventory_number }}"></label></div>
     <div><label>{{ __('catalog.barcode') }}<input type="text" name="barcode" maxlength="40" value="{{ $copy->barcode }}"></label></div>
+    <div><label>{{ __('catalog.acquisition_method') }}<select name="acquisition_method"><option value="">—</option>@foreach (\App\Models\Copy::METHODS as $m)<option value="{{ $m }}" @selected($copy->acquisition_method === $m)>{{ __('catalog.methods.'.$m) }}</option>@endforeach</select></label></div>
+    <div><label>{{ __('catalog.current_value') }}<input type="text" inputmode="decimal" name="current_value" value="{{ $copy->current_value }}"></label></div>
     <div><label>{{ __('catalog.price') }}<input type="text" inputmode="decimal" name="price" value="{{ $copy->price }}"></label></div>
     <div><label>{{ __('catalog.currency') }}<input type="text" name="currency" maxlength="3" value="{{ $copy->currency ?: 'EUR' }}"></label></div>
 </div>

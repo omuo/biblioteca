@@ -21,6 +21,8 @@
         <div><x-field name="original_language" :label="__('catalog.original_language')" :value="$work->original_language" :hint="__('catalog.language_hint')" maxlength="10" /></div>
         <div><x-field name="first_published" :label="__('catalog.first_published')" :value="$work->first_published" :hint="__('catalog.first_published_hint')" maxlength="20" /></div>
         @endif
+        @if (! $mag && ! $map)<div><x-field name="country" :label="__('catalog.country')" :value="$work->country" maxlength="60" /></div>@endif
+        <div><x-field name="audience" :label="__('catalog.audience')" :value="$work->audience" :hint="__('catalog.audience_hint')" maxlength="60" /></div>
         <div><x-field name="genre" :label="__('catalog.genre')" :value="$work->genre" :hint="__('catalog.genre_hint')" maxlength="100" list="genres" /></div>
     </div>
     <datalist id="genres">@foreach (__('catalog.genre_suggestions') as $g)<option value="{{ $g }}">@endforeach</datalist>
@@ -51,6 +53,11 @@
     <label for="summary">{{ __('catalog.summary') }}</label>
     <textarea id="summary" name="summary" rows="4" maxlength="10000">{{ old('summary', $work->summary) }}</textarea>
 
+    <label for="awards">{{ __('catalog.awards') }}</label>
+    <textarea id="awards" name="awards" rows="2" maxlength="5000">{{ old('awards', $work->awards) }}</textarea>
+    <label for="contents">{{ __('catalog.contents') }}</label>
+    <textarea id="contents" name="contents" rows="3" maxlength="10000">{{ old('contents', $work->contents) }}</textarea>
+
     @if ($withEdition)
         <h2 class="section-title">{{ $mag ? __('catalog.first_issue') : ($map ? __('catalog.first_sheet') : __('catalog.first_edition')) }}</h2>
         <p class="muted">{{ $mag ? __('catalog.first_issue_help') : ($map ? __('catalog.first_sheet_help') : __('catalog.first_edition_help')) }}</p>
@@ -67,6 +74,8 @@
             <div><x-field name="inventory_number" :label="__('catalog.inventory_number')" :value="old('inventory_number')" maxlength="40" /></div>
             <div><label for="acquired_on">{{ __('catalog.acquired_on') }}</label><input type="date" id="acquired_on" name="acquired_on" value="{{ old('acquired_on') }}"></div>
             <div><x-field name="acquired_from" :label="__('catalog.acquired_from')" :value="old('acquired_from')" maxlength="255" /></div>
+            <div><label for="acquisition_method">{{ __('catalog.acquisition_method') }}</label><select id="acquisition_method" name="acquisition_method"><option value="">—</option>@foreach (\App\Models\Copy::METHODS as $m)<option value="{{ $m }}" @selected(old('acquisition_method') === $m)>{{ __('catalog.methods.'.$m) }}</option>@endforeach</select></div>
+            <div><x-field name="current_value" inputmode="decimal" :label="__('catalog.current_value')" :value="old('current_value')" /></div>
             <div><x-field name="price" inputmode="decimal" :label="__('catalog.price')" :value="old('price')" /></div>
             <div><x-field name="currency" :label="__('catalog.currency')" :value="old('currency', 'EUR')" maxlength="3" /></div>
         </div>

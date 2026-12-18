@@ -8,6 +8,7 @@ use App\Models\Edition;
 use App\Models\Library;
 use App\Models\Location;
 use App\Models\Reading;
+use App\Models\Subject;
 use App\Models\Work;
 use App\Support\Audit;
 use Illuminate\Http\Request;
@@ -220,6 +221,10 @@ class WorkController extends CatalogController
             'first_published' => ['nullable', 'string', 'max:20'],
             'dewey' => ['nullable', 'string', 'max:40'],
             'udc' => ['nullable', 'string', 'max:60'],
+            'country' => ['nullable', 'string', 'max:60'],
+            'audience' => ['nullable', 'string', 'max:60'],
+            'awards' => ['nullable', 'string', 'max:5000'],
+            'contents' => ['nullable', 'string', 'max:10000'],
             'subjects' => ['nullable', 'string', 'max:2000'],
             'contributors' => ['nullable', 'array', 'max:30'],
             'contributors.*.name' => ['nullable', 'string', 'max:255'],
@@ -242,6 +247,8 @@ class WorkController extends CatalogController
                 'acquired_from' => ['nullable', 'string', 'max:255'],
                 'price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
                 'currency' => ['nullable', 'string', 'size:3', 'alpha'],
+                'acquisition_method' => ['nullable', Rule::in(Copy::METHODS)],
+                'current_value' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
                 'signature' => ['nullable', 'string', 'max:60'],
                 'inventory_number' => ['nullable', 'string', 'max:40'],
             ];
@@ -256,13 +263,13 @@ class WorkController extends CatalogController
 
         return [
             'kind' => $work?->kind ?? ($v['kind'] ?? 'book'),
-            'work' => collect($v)->only(['title', 'issn', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language', 'genre', 'original_language', 'first_published', 'dewey', 'udc'])->map(fn ($x) => $x === '' ? null : $x)->all(),
+            'work' => collect($v)->only(['title', 'issn', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language', 'genre', 'original_language', 'first_published', 'dewey', 'udc', 'country', 'audience', 'awards', 'contents'])->map(fn ($x) => $x === '' ? null : $x)->all(),
             'contributors' => collect($v['contributors'] ?? [])->filter(fn ($c) => filled($c['name'] ?? null))->values()->all(),
             'categories' => $v['categories'] ?? [],
             'subjects' => collect(explode(';', (string) ($v['subjects'] ?? '')))->map(fn ($t) => trim($t))->filter()->unique(fn ($t) => mb_strtolower($t))->take(30)->all(),
             'tags' => collect(explode(',', (string) ($v['tags'] ?? '')))->map(fn ($t) => trim($t))->filter()->unique(fn ($t) => mb_strtolower($t))->take(30)->all(),
             'edition' => $hasEdition ? collect($v)->only(EditionController::FIELDS)->map(fn ($x) => $x === '' ? null : $x)->all() : null,
-            'copy' => CopyController::clean(['location_id' => $v['location_id'] ?? null, 'condition' => $v['condition'] ?? 'good', 'acquired_on' => $v['acquired_on'] ?? null, 'acquired_from' => $v['acquired_from'] ?? null, 'price' => $v['price'] ?? null, 'currency' => $v['currency'] ?? null, 'signature' => $v['signature'] ?? null, 'inventory_number' => $v['inventory_number'] ?? null]),
+            'copy' => CopyController::clean(['location_id' => $v['location_id'] ?? null, 'condition' => $v['condition'] ?? 'good', 'acquired_on' => $v['acquired_on'] ?? null, 'acquired_from' => $v['acquired_from'] ?? null, 'price' => $v['price'] ?? null, 'currency' => $v['currency'] ?? null, 'acquisition_method' => $v['acquisition_method'] ?? null, 'current_value' => $v['current_value'] ?? null, 'signature' => $v['signature'] ?? null, 'inventory_number' => $v['inventory_number'] ?? null]),
         ];
     }
 
@@ -276,8 +283,6 @@ class WorkController extends CatalogController
         $work->categories()->sync($data['categories']);
         $tagIds = collect($data['tags'])->map(fn ($name) => $library->tags()->firstOrCreate(['name' => $name])->id);
         $work->tags()->sync($tagIds->all());
-        // Materias: se reutiliza el término existente (de cualquier vocabulario); si no existe, se crea en el tesauro propio.
-        $subjectIds = collect($data['subjects'])->map(fn ($name) => ($library->subjects()->where('name', $name)->orderBy('id')->first() ?? $library->subjects()->create(['name' => $name, 'scheme' => 'own']))->id);
-        $work->subjects()->sync($subjectIds->unique()->all());
+        Subject::syncNames($library, $work, $data['subjects']);
     }
 }

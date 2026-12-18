@@ -72,6 +72,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::get('catalogo/importar', [ImportController::class, 'form'])->name('import');
             Route::get('catalogo/buscar', [ImportController::class, 'search'])->name('search');
             Route::post('catalogo/importar', [ImportController::class, 'preview'])->name('import.preview');
+            Route::post('catalogo/importar/marc', [ImportController::class, 'previewMarc'])->name('import.marc');
             Route::post('catalogo/importar/guardar', [ImportController::class, 'store'])->name('import.store');
             Route::get('catalogo/nueva', [WorkController::class, 'create'])->name('works.create');
             Route::post('catalogo', [WorkController::class, 'store'])->name('works.store');

@@ -56,4 +56,15 @@ class Subject extends Model
 
         return implode(' › ', $parts);
     }
+
+    /**
+     * Asocia a la obra las materias con esos nombres: reutiliza el término existente (de cualquier vocabulario)
+     * y crea los que falten en el vocabulario indicado.
+     */
+    public static function syncNames(Library $library, Work $work, array $names, string $scheme = 'own'): void
+    {
+        $ids = collect($names)->map(fn ($name) => ($library->subjects()->where('name', $name)->orderBy('id')->first()
+            ?? $library->subjects()->create(['name' => $name, 'scheme' => in_array($scheme, self::SCHEMES, true) ? $scheme : 'own']))->id);
+        $work->subjects()->sync($ids->unique()->all());
+    }
 }

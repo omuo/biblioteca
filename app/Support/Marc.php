@@ -13,7 +13,7 @@ use App\Models\Work;
  */
 class Marc
 {
-    private const RELATORS = ['author' => 'autor', 'translator' => 'traductor', 'illustrator' => 'ilustrador', 'editor' => 'editor literario', 'photographer' => 'fotógrafo', 'other' => 'colaborador'];
+    private const RELATORS = ['author' => 'autor', 'translator' => 'traductor', 'prologue' => 'prologuista', 'compiler' => 'compilador', 'cover_designer' => 'diseñador de cubierta', 'narrator' => 'narrador', 'illustrator' => 'ilustrador', 'editor' => 'editor literario', 'photographer' => 'fotógrafo', 'other' => 'colaborador'];
 
     private const SUBJECT_SOURCES = ['unesco' => 'unesco', 'bne' => 'bne', 'thema' => 'thema'];
 
@@ -37,7 +37,9 @@ class Marc
         $f[] = ['tag' => '008', 'value' => now()->format('ymd').($year ? 's'.$year.'    ' : 'n        ').'xx '.str_repeat(' ', 17).($lang ?? '   ').' d'];
 
         $add('020', '  ', [['a', $edition?->isbn]]);
+        $add('010', '  ', [['a', $edition?->lccn]]);
         $add('022', '  ', [['a', $work->issn]]);
+        $add('035', '  ', [['a', $edition?->oclc ? '(OCoLC)'.$edition->oclc : null]]);
         $add('041', '  ', [['a', $lang], ['h', self::langCode($work->original_language)]]);
         $add('080', '  ', [['a', $work->udc]]);
         $add('082', '04', [['a', $work->dewey]]);
@@ -81,6 +83,8 @@ class Marc
             $edition?->weight_g ? 'Peso: '.$edition->weight_g.' g' : null,
             $edition?->area ? 'Zona: '.$edition->area : null,
             $edition?->sheet_number ? 'Hoja: '.$edition->sheet_number : null,
+            $work->country ? 'País de origen: '.$work->country : null,
+            $edition?->binding ? 'Encuadernación: '.$edition->binding : null,
             $work->first_published ? 'Primera publicación: '.$work->first_published : null,
             $edition?->format ? 'Formato: '.$edition->format : null,
             $edition?->notes,
@@ -88,7 +92,11 @@ class Marc
         foreach ($notes as $n) {
             $add('500', '  ', [['a', $n]]);
         }
+        $add('505', '0 ', [['a', $work->contents]]);
         $add('520', '  ', [['a', $work->summary]]);
+        $add('521', '  ', [['a', $work->audience]]);
+        $add('586', '  ', [['a', $work->awards]]);
+        $add('856', '40', [['u', $edition?->url]]);
 
         foreach ($work->subjects as $s) {
             $src = self::SUBJECT_SOURCES[$s->scheme] ?? null;
@@ -106,7 +114,7 @@ class Marc
         }
 
         foreach ($edition?->copies()->with('location')->get() ?? [] as $c) {
-            $add('541', '  ', [['a', $c->acquired_from], ['d', $c->acquired_on?->format('Y-m-d')], ['h', $c->price !== null ? number_format((float) $c->price, 2, '.', '').' '.($c->currency ?: 'EUR') : null]]);
+            $add('541', '  ', [['a', $c->acquired_from], ['c', $c->acquisition_method ? __('catalog.methods.'.$c->acquisition_method) : null], ['d', $c->acquired_on?->format('Y-m-d')], ['h', $c->price !== null ? number_format((float) $c->price, 2, '.', '').' '.($c->currency ?: 'EUR') : null]]);
             $add('852', '  ', [['a', $library->name], ['b', $c->location_id ? $c->location?->name : null], ['h', $c->signature], ['p', $c->barcode ?: $c->inventory_number], ['z', $c->inscription]]);
         }
 

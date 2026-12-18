@@ -25,6 +25,8 @@
         @if ($work->language)<dt>{{ __('catalog.language') }}</dt><dd>{{ $work->language }}</dd>@endif
         @if ($work->original_language)<dt>{{ __('catalog.original_language') }}</dt><dd>{{ $work->original_language }}</dd>@endif
         @if ($work->first_published)<dt>{{ __('catalog.first_published') }}</dt><dd>{{ $work->first_published }}</dd>@endif
+        @if ($work->country)<dt>{{ __('catalog.country') }}</dt><dd>{{ $work->country }}</dd>@endif
+        @if ($work->audience)<dt>{{ __('catalog.audience') }}</dt><dd>{{ $work->audience }}</dd>@endif
         @if ($work->genre)<dt>{{ __('catalog.genre') }}</dt><dd>{{ $work->genre }}</dd>@endif
         @if ($work->dewey)<dt>{{ __('catalog.dewey') }}</dt><dd>{{ $work->dewey }}</dd>@endif
         @if ($work->udc)<dt>{{ __('catalog.udc') }}</dt><dd>{{ $work->udc }}</dd>@endif
@@ -32,6 +34,8 @@
         @if ($work->categories->isNotEmpty())<dt>{{ __('catalog.categories') }}</dt><dd>{{ $work->categories->pluck('name')->implode(', ') }}</dd>@endif
         @if ($work->tags->isNotEmpty())<dt>{{ __('catalog.tags') }}</dt><dd>@foreach ($work->tags as $t)<span class="badge">{{ $t->name }}</span> @endforeach</dd>@endif
     </dl>
+    @if ($work->awards)<h2>{{ __('catalog.awards') }}</h2><p>{!! nl2br(e($work->awards)) !!}</p>@endif
+    @if ($work->contents)<h2>{{ __('catalog.contents') }}</h2><p>{!! nl2br(e($work->contents)) !!}</p>@endif
     @if ($work->summary)<h2>{{ __('catalog.summary') }}</h2><p>{!! nl2br(e($work->summary)) !!}</p>@endif
 </div>
 
@@ -48,6 +52,10 @@
             <dl class="kv">
                 @if ($e->isbn)<dt>ISBN</dt><dd>{{ $e->isbn }}</dd>@endif
                 @if ($e->legal_deposit)<dt>{{ __('catalog.legal_deposit') }}</dt><dd>{{ $e->legal_deposit }}</dd>@endif
+                @if ($e->binding)<dt>{{ __('catalog.binding') }}</dt><dd>{{ $e->binding }}</dd>@endif
+                @if ($e->oclc)<dt>OCLC</dt><dd>{{ $e->oclc }}</dd>@endif
+                @if ($e->lccn)<dt>LCCN</dt><dd>{{ $e->lccn }}</dd>@endif
+                @if ($e->url)<dt>{{ __('catalog.url') }}</dt><dd><a href="{{ $e->url }}" rel="noopener noreferrer" target="_blank">{{ $e->url }}</a></dd>@endif
                 @if ($e->printing)<dt>{{ __('catalog.printing') }}</dt><dd>{{ $e->printing }}</dd>@endif
                 @if ($e->publisher && $mag)<dt>{{ __('catalog.publisher') }}</dt><dd>{{ $e->publisher }}</dd>@endif
                 @if ($e->scale)<dt>{{ __('catalog.scale') }}</dt><dd>{{ $e->scaleLabel() }}</dd>@endif
@@ -75,6 +83,8 @@
                 <span class="badge">{{ __('catalog.conditions.'.$c->condition) }}</span>
                 @if ($c->acquired_on || $c->acquired_from)<div class="muted">{{ __('catalog.acquired') }}: {{ $c->acquired_on?->format('d/m/Y') }} {{ $c->acquired_from }}</div>@endif
                 @if ($c->signature || $c->inventory_number || $c->barcode)<div class="muted">{{ collect([$c->signature ? __('catalog.signature').': '.$c->signature : null, $c->inventory_number ? __('catalog.inventory_number').': '.$c->inventory_number : null, $c->barcode ? __('catalog.barcode').': '.$c->barcode : null])->filter()->implode(' · ') }}</div>@endif
+                @if ($c->acquisition_method)<div class="muted">{{ __('catalog.acquisition_method') }}: {{ __('catalog.methods.'.$c->acquisition_method) }}</div>@endif
+                @if ($c->current_value !== null)<div class="muted">{{ __('catalog.current_value') }}: {{ number_format((float) $c->current_value, 2, ',', '.') }} {{ $c->currency }}</div>@endif
                 @if ($c->price !== null)<div class="muted">{{ __('catalog.price') }}: {{ number_format((float) $c->price, 2, ',', '.') }} {{ $c->currency }}</div>@endif
                 @if ($c->inscription)<div class="muted">{{ $c->inscription }}</div>@endif
                 @if ($c->notes)<div class="muted">{{ $c->notes }}</div>@endif

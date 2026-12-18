@@ -19,6 +19,10 @@
     <div><x-field name="place" :label="__('catalog.place')" :value="$e->place" /></div>
     <div><x-field name="published" :label="__('catalog.published')" :value="$e->published" :hint="__('catalog.published_hint')" maxlength="20" /></div>
     <div><x-field name="edition_number" :label="__('catalog.edition_number')" :value="$e->edition_number" /></div>
+    <div><x-field name="binding" :label="__('catalog.binding')" :value="$e->binding" :hint="__('catalog.binding_hint')" maxlength="50" /></div>
+    <div><x-field name="oclc" label="OCLC" :value="$e->oclc" maxlength="30" /></div>
+    <div><x-field name="lccn" label="LCCN" :value="$e->lccn" maxlength="30" /></div>
+    <div class="full"><x-field name="url" type="url" :label="__('catalog.url')" :value="$e->url" maxlength="500" /></div>
     <div><x-field name="printing" :label="__('catalog.printing')" :value="$e->printing" maxlength="50" /></div>
     <div><x-field name="format" :label="__('catalog.format')" :value="$e->format" :hint="__('catalog.format_hint')" /></div>
     @endif

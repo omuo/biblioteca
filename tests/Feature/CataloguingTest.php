@@ -73,6 +73,25 @@ class CataloguingTest extends TestCase
         $this->get("/bibliotecas/{$lib->id}/exportar")->assertOk()->assertSee('MARC 21');
     }
 
+    public function test_extra_fields_are_saved_and_exported_to_marc(): void
+    {
+        $lib = Library::create(['name' => 'Casa']);
+        $this->member($lib);
+        $this->post("/bibliotecas/{$lib->id}/catalogo", [
+            'title' => 'Premiado', 'country' => 'España', 'audience' => 'Adulto', 'awards' => 'Premio Nadal 1999', 'contents' => 'I. Inicio',
+            'publisher' => 'P', 'binding' => 'Tapa dura', 'oclc' => '12345', 'lccn' => '2001001', 'url' => 'https://example.test/x',
+            'add_copy' => 1, 'acquisition_method' => 'gift', 'current_value' => '30,5',
+        ])->assertSessionDoesntHaveErrors();
+        $w = Work::firstOrFail();
+        $this->assertSame('Premio Nadal 1999', $w->awards);
+        $this->assertSame('gift', Copy::firstOrFail()->acquisition_method);
+        $tags = collect(Marc::recordsFor($lib, $w)[0]['fields'])->pluck('tag')->all();
+        foreach (['010', '035', '505', '521', '586', '856'] as $t) {
+            $this->assertContains($t, $tags);
+        }
+        $this->post("/bibliotecas/{$lib->id}/catalogo", ['title' => 'Mal', 'publisher' => 'P', 'url' => 'javascript:alert(1)'])->assertSessionHasErrors('url');
+    }
+
     public function test_price_accepts_decimal_and_defaults_to_euro(): void
     {
         $lib = Library::create(['name' => 'Casa']);
@@ -184,5 +203,64 @@ class CataloguingTest extends TestCase
         $this->assertStringContainsString('signatura', $zip->getFromName('ejemplares.csv'));
         $zip->close();
         unlink($path);
+    }
+
+    public function test_marcxml_round_trip_through_import_preview(): void
+    {
+        $lib = Library::create(['name' => 'Casa']);
+        $this->member($lib);
+        $work = new Work(['title' => 'Año de ñandú', 'language' => 'es', 'genre' => 'Novela', 'dewey' => '863.64', 'udc' => '821.134.2', 'series' => 'Serie X']);
+        $work->library_id = $lib->id;
+        $work->save();
+        $a = $lib->people()->create(['name' => 'Cervantes, Miguel']);
+        $work->contributions()->create(['person_id' => $a->id, 'role' => 'author', 'position' => 0]);
+        $s = $lib->subjects()->create(['name' => 'Literatura española', 'scheme' => 'unesco']);
+        $work->subjects()->attach($s->id);
+        $w2 = new Work(['title' => 'Sin ISBN']);
+        $w2->library_id = $lib->id;
+        $w2->save();
+        foreach ([[$work, '9780306406157'], [$w2, null]] as [$w, $isbn]) {
+            $e = new Edition(['isbn' => $isbn, 'publisher' => 'Alfaguara', 'place' => 'Madrid', 'published' => '2004', 'pages' => 100, 'dimensions' => '23 cm']);
+            $e->library_id = $lib->id;
+            $e->work_id = $w->id;
+            $e->save();
+        }
+        $xml = Marc::xml([...Marc::recordsFor($lib, $work), ...Marc::recordsFor($lib, $w2)]);
+
+        // Otra biblioteca importa el fichero.
+        $dest = Library::create(['name' => 'Destino']);
+        $this->member($dest);
+        $file = UploadedFile::fake()->createWithContent('m.xml', $xml);
+        $resp = $this->post("/bibliotecas/{$dest->id}/catalogo/importar/marc", ['marc' => $file])->assertOk();
+        $resp->assertSee('Año de ñandú')->assertSee('Literatura española')->assertSee('863.64');
+
+        $this->post("/bibliotecas/{$dest->id}/catalogo/importar/guardar", ['rows' => [
+            ['include' => 1, 'status' => 'found', 'source' => 'MARCXML', 'isbn' => '9780306406157', 'title' => 'Año de ñandú', 'authors' => 'Miguel Cervantes', 'publisher' => 'Alfaguara',
+                'place' => 'Madrid', 'dewey' => '863.64', 'udc' => '821.134.2', 'genre' => 'Novela', 'subjects' => 'Literatura española; Novela', 'dimensions' => '23 cm'],
+            ['include' => 1, 'status' => 'found', 'source' => 'MARCXML', 'isbn' => '', 'title' => 'Sin ISBN', 'subjects' => ''],
+        ]])->assertSessionDoesntHaveErrors();
+
+        $imp = Work::where('library_id', $dest->id)->where('title', 'Año de ñandú')->firstOrFail();
+        $this->assertSame('863.64', $imp->dewey);
+        $this->assertSame(['Literatura española', 'Novela'], $imp->subjects()->orderBy('name')->pluck('name')->all());
+        $this->assertSame('other', $dest->subjects()->where('name', 'Novela')->value('scheme'));
+        $this->assertSame('Madrid', $imp->editions()->first()->place);
+        $this->assertNull(Work::where('library_id', $dest->id)->where('title', 'Sin ISBN')->firstOrFail()->editions()->first()->isbn);
+        // Reimportar el mismo fichero marca el de ISBN como duplicado.
+        $this->post("/bibliotecas/{$dest->id}/catalogo/importar/marc", ['marc' => UploadedFile::fake()->createWithContent('m.xml', $xml)])->assertSee(__('catalog.duplicate'));
+    }
+
+    public function test_bne_record_brings_subjects_and_classification(): void
+    {
+        $xml = '<?xml version="1.0"?><record xmlns="http://www.loc.gov/MARC21/slim"><leader>x</leader>'
+            .'<datafield tag="245" ind1="1" ind2="0"><subfield code="a">T /</subfield></datafield>'
+            .'<datafield tag="082" ind1="0" ind2="4"><subfield code="a">863/.64</subfield></datafield>'
+            .'<datafield tag="080" ind1=" " ind2=" "><subfield code="a">821.134.2</subfield></datafield>'
+            .'<datafield tag="650" ind1=" " ind2="7"><subfield code="a">Novela histórica.</subfield></datafield>'
+            .'<datafield tag="651" ind1=" " ind2="7"><subfield code="a">España</subfield></datafield></record>';
+        $r = \App\Support\BneSru::parse($xml)[0];
+        $this->assertSame('863.64', $r['dewey']);
+        $this->assertSame('821.134.2', $r['udc']);
+        $this->assertSame(['Novela histórica', 'España'], $r['subjects']);
     }
 }

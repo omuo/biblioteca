@@ -20,6 +20,8 @@ class CopyController extends CatalogController
             'acquired_from' => ['nullable', 'string', 'max:255'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'currency' => ['nullable', 'string', 'size:3', 'alpha'],
+            'acquisition_method' => ['nullable', Rule::in(Copy::METHODS)],
+            'current_value' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'signature' => ['nullable', 'string', 'max:60'],
             'inventory_number' => ['nullable', 'string', 'max:40'],
             'barcode' => ['nullable', 'string', 'max:40'],
@@ -31,8 +33,10 @@ class CopyController extends CatalogController
     /** Acepta «19,95» además de «19.95». */
     public static function commaPrice(Request $request): void
     {
-        if (is_string($request->input('price'))) {
-            $request->merge(['price' => str_replace(',', '.', trim($request->input('price')))]);
+        foreach (['price', 'current_value'] as $k) {
+            if (is_string($request->input($k))) {
+                $request->merge([$k => str_replace(',', '.', trim($request->input($k)))]);
+            }
         }
     }
 
@@ -42,7 +46,7 @@ class CopyController extends CatalogController
         $v = array_map(fn ($x) => $x === '' ? null : $x, $v);
         if (isset($v['currency'])) {
             $v['currency'] = strtoupper($v['currency']);
-        } elseif (isset($v['price'])) {
+        } elseif (isset($v['price']) || isset($v['current_value'])) {
             $v['currency'] = 'EUR';
         }
 
