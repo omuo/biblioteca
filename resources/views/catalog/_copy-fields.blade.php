@@ -7,7 +7,7 @@
     <div><label>{{ __('catalog.acquired_from') }}<input type="text" name="acquired_from" maxlength="255" value="{{ $copy->acquired_from }}"></label></div>
 </div>
 <div class="form-grid">
-    <div><label>{{ __('catalog.signature') }}<input type="text" name="signature" maxlength="60" value="{{ $copy->signature }}"></label></div>
+    <div><label>{{ __('catalog.signature') }}<input type="text" name="signature" maxlength="60" value="{{ $copy->signature }}" placeholder="{{ __('catalog.signature_auto') }}"></label></div>
     <div><label>{{ __('catalog.inventory_number') }}<input type="text" name="inventory_number" maxlength="40" value="{{ $copy->inventory_number }}"></label></div>
     <div><label>{{ __('catalog.barcode') }}<input type="text" name="barcode" maxlength="40" value="{{ $copy->barcode }}"></label></div>
     <div><label>{{ __('catalog.acquisition_method') }}<select name="acquisition_method"><option value="">—</option>@foreach (\App\Models\Copy::METHODS as $m)<option value="{{ $m }}" @selected($copy->acquisition_method === $m)>{{ __('catalog.methods.'.$m) }}</option>@endforeach</select></label></div>

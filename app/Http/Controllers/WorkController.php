@@ -11,6 +11,7 @@ use App\Models\Reading;
 use App\Models\Subject;
 use App\Models\Work;
 use App\Support\Audit;
+use App\Support\Signature;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -121,6 +122,7 @@ class WorkController extends CatalogController
                 EditionController::storeCover($request, $library, $edition);
                 if ($request->boolean('add_copy')) {
                     $copy = new Copy($data['copy']);
+                    $copy->signature ??= Signature::forWork($work) ?: null;
                     $copy->library_id = $library->id;
                     $copy->edition_id = $edition->id;
                     $copy->save();

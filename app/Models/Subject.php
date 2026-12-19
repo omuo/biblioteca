@@ -57,6 +57,34 @@ class Subject extends Model
         return implode(' › ', $parts);
     }
 
+    /** Dirección del término en el Tesauro de la UNESCO (si es de ese vocabulario). */
+    public function uri(): ?string
+    {
+        return $this->scheme === 'unesco' && $this->code ? \App\Support\UnescoThesaurus::uri($this->code) : null;
+    }
+
+    /**
+     * Crea (o reutiliza) en la biblioteca la cadena de términos del Tesauro de la UNESCO, con su jerarquía de genéricos.
+     *
+     * @param  list<array{code: string, label: string}>  $chain  de la raíz al término
+     */
+    public static function importChain(Library $library, array $chain): ?self
+    {
+        $parent = null;
+        foreach ($chain as $t) {
+            $name = mb_substr($t['label'], 0, 200);
+            $subject = $library->subjects()->firstOrNew(['scheme' => 'unesco', 'name' => $name]);
+            $subject->code = $t['code'];
+            if (! $subject->exists || ! $subject->parent_id) {
+                $subject->parent_id = $parent?->id;
+            }
+            $subject->save();
+            $parent = $subject;
+        }
+
+        return $parent;
+    }
+
     /**
      * Asocia a la obra las materias con esos nombres: reutiliza el término existente (de cualquier vocabulario)
      * y crea los que falten en el vocabulario indicado.
