@@ -5,7 +5,9 @@
   document.querySelectorAll('.unesco').forEach(function (box) {
     var input = box.querySelector('[data-unesco-input]');
     var out = box.querySelector('[data-unesco-results]');
-    var target = document.getElementById(box.getAttribute('data-target'));
+    var tid = box.getAttribute('data-target');
+    var target = tid ? document.getElementById(tid) : (box.closest('.card') || document).querySelector('[data-field="subjects"]');
+    if (!target) { return; }
     var timer = null, seq = 0;
 
     function msg(text) { out.textContent = ''; var p = document.createElement('span'); p.className = 'muted'; p.textContent = text; out.appendChild(p); }
@@ -19,6 +21,7 @@
           var cur = target.value.split(';').map(function (t) { return t.trim(); }).filter(Boolean);
           if (cur.map(function (t) { return t.toLowerCase(); }).indexOf(d.name.toLowerCase()) < 0) { cur.push(d.name); }
           target.value = cur.join('; ');
+          target.dispatchEvent(new Event('input', { bubbles: true }));
           btn.classList.add('secondary');
           btn.title = d.path;
         })

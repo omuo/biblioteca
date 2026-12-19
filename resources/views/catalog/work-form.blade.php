@@ -54,7 +54,7 @@
         <p class="muted">{{ __('catalog.unesco_help') }}</p>
         <div class="chips" data-unesco-results></div>
     </div>
-    <script src="{{ asset('js/unesco.js') }}?v=1" defer></script>
+    <script src="{{ asset('js/unesco.js') }}?v=2" defer></script>
     <x-field name="tags" :label="__('catalog.tags')" :value="$tagsText" :hint="__('catalog.tags_hint')" />
     <label for="summary">{{ __('catalog.summary') }}</label>
     <textarea id="summary" name="summary" rows="4" maxlength="10000">{{ old('summary', $work->summary) }}</textarea>

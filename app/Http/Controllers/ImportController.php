@@ -11,6 +11,7 @@ use App\Support\Audit;
 use App\Support\BneSru;
 use App\Support\Isbn;
 use App\Support\IsbnLookup;
+use App\Support\Signature;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -94,7 +95,12 @@ class ImportController extends CatalogController
     /** Campos de lista a texto editable en la vista previa. */
     private static function flatten(array $r): array
     {
-        return ['authors' => implode(', ', $r['authors'] ?? []), 'subjects' => implode('; ', $r['subjects'] ?? [])];
+        return [
+            'authors' => implode(', ', $r['authors'] ?? []),
+            'subjects' => implode('; ', $r['subjects'] ?? []),
+            'author_sort_first' => $r['author_sort'][0] ?? '',
+            'signature' => Signature::build($r['udc'] ?? ($r['dewey'] ?? null), $r['author_sort'][0] ?? $r['authors'][0] ?? null, $r['title'] ?? null),
+        ];
     }
 
     /** Importa registros MARCXML (exportados de este programa, de Koha, de la BNE…) pasando por la misma vista previa. */
@@ -213,6 +219,7 @@ class ImportController extends CatalogController
                 // Ficha pendiente → sin ejemplar. Encontrada → ejemplar en la ubicación elegida.
                 if ($found) {
                     $copy = $library->copies()->make(['location_id' => $request->input('location_id') ?: null, 'condition' => 'good']);
+                    $copy->signature = Str::limit(trim((string) ($row['signature'] ?? '')), 60, '') ?: Signature::forWork($work) ?: null;
                     $copy->edition_id = $edition->id;
                     $copy->save();
                 }

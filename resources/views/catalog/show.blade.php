@@ -136,6 +136,7 @@
             <div>
                 <strong>{{ $c->location_id ? ($locations[$c->location_id] ?? '—') : __('catalog.no_location') }}</strong>
                 <span class="badge">{{ __('catalog.conditions.'.$c->condition) }}</span>
+                @if ($c->signature)<span class="badge ok" title="{{ __('catalog.signature') }}">{{ $c->signature }}</span>@endif
                 @if ($c->acquired_on || $c->acquired_from)<div class="muted">{{ __('catalog.acquired') }}: {{ $c->acquired_on?->format('d/m/Y') }} {{ $c->acquired_from }}</div>@endif
                 @if ($c->signature || $c->inventory_number || $c->barcode)<div class="muted">{{ collect([$c->signature ? __('catalog.signature').': '.$c->signature : null, $c->inventory_number ? __('catalog.inventory_number').': '.$c->inventory_number : null, $c->barcode ? __('catalog.barcode').': '.$c->barcode : null])->filter()->implode(' · ') }}</div>@endif
                 @if ($c->acquisition_method)<div class="muted">{{ __('catalog.acquisition_method') }}: {{ __('catalog.methods.'.$c->acquisition_method) }}</div>@endif

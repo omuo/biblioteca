@@ -116,6 +116,8 @@ return [
     'unesco_help' => 'Pulsa un resultado para añadirlo a las materias; se guarda con sus términos genéricos (Humanidades › Historia…).',
     'unesco_error' => 'No se pudo consultar el Tesauro de la UNESCO. Inténtalo de nuevo más tarde.',
     'unesco_none' => 'Sin resultados.',
+    'fill_signatures' => 'Generar signaturas que faltan',
+    'signatures_filled' => 'Signaturas generadas: :n.',
     'labels' => 'Tejuelos (etiquetas de lomo)',
     'labels_help' => 'Una etiqueta por ejemplar con su signatura (si falta, se propone una). Pulsa Imprimir y usa papel de etiquetas.',
     'labels_none' => 'No hay ejemplares con signatura que imprimir.',

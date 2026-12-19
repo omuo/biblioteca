@@ -78,7 +78,7 @@ class IsbnLookup
     }
 
     /** Campos que se pueden fusionar entre fuentes. */
-    public const FIELDS = ['title', 'subtitle', 'original_title', 'authors', 'publisher', 'place', 'published', 'edition_number', 'pages', 'language', 'series', 'genre', 'dewey', 'udc', 'subjects', 'summary', 'contents', 'illustrations', 'dimensions', 'weight_g', 'binding', 'oclc', 'lccn', 'legal_deposit', 'url', 'notes'];
+    public const FIELDS = ['title', 'subtitle', 'original_title', 'authors', 'author_sort', 'publisher', 'place', 'published', 'edition_number', 'pages', 'language', 'series', 'genre', 'dewey', 'udc', 'subjects', 'summary', 'contents', 'illustrations', 'dimensions', 'weight_g', 'binding', 'oclc', 'lccn', 'legal_deposit', 'url', 'notes'];
 
     /**
      * Ficha propuesta: para cada campo, el primer valor no vacío por orden de fuentes (BNE, Google, Open Library).

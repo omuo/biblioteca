@@ -116,6 +116,8 @@ return [
     'unesco_help' => 'Click a result to add it to the subjects; it is saved with its broader terms (Humanities › History…).',
     'unesco_error' => 'The UNESCO Thesaurus could not be reached. Try again later.',
     'unesco_none' => 'No results.',
+    'fill_signatures' => 'Generate missing shelf marks',
+    'signatures_filled' => 'Shelf marks generated: :n.',
     'labels' => 'Spine labels',
     'labels_help' => 'One label per copy with its shelf mark (a suggestion is used when empty). Press Print and use label paper.',
     'labels_none' => 'No copies with a shelf mark to print.',

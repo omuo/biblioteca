@@ -119,9 +119,11 @@ class BneSru
     private static function fromMarc(\DOMXPath $xp, \DOMNode $rec, string $source): array
     {
         $authors = [];
+        $authorSort = [];
         foreach (['100', '110', '700', '710'] as $tag) {
             foreach (self::subs($xp, $rec, $tag, 'a') as $a) {
                 $authors[] = self::name($a);
+                $authorSort[] = rtrim(trim($a), ' ,.');
             }
         }
         // Algunos registros no traen punto de acceso: se recurre a la mención de responsabilidad (245 $c).
@@ -160,6 +162,7 @@ class BneSru
             'subtitle' => self::clean(self::subs($xp, $rec, '245', 'b')[0] ?? null),
             'original_title' => self::clean(self::subs($xp, $rec, '240', 'a')[0] ?? null),
             'authors' => array_values(array_unique(array_filter($authors))),
+            'author_sort' => array_values(array_filter($authorSort)),
             'publisher' => self::clean($publisher),
             'published' => preg_match('/\b(1\d{3}|20\d{2})\b/', (string) $date, $m) ? $m[1] : null,
             'pages' => preg_match('/\b(\d{1,5})\b/', (string) $pages, $m) ? (int) $m[1] : null,

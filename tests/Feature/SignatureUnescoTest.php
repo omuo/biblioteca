@@ -70,4 +70,17 @@ class SignatureUnescoTest extends TestCase
         $this->post("/bibliotecas/{$lib->id}/catalogo", ['title' => 'X', 'subjects' => 'Enseñanza de la historia'])->assertSessionDoesntHaveErrors();
         $this->assertSame($s->id, Work::firstOrFail()->subjects()->value('subjects.id'));
     }
+
+    public function test_isbn_import_sets_signature_and_fill_command(): void
+    {
+        $lib = $this->lib();
+        $this->post("/bibliotecas/{$lib->id}/catalogo/importar/guardar", ['rows' => [
+            ['isbn' => '9780306406157', 'status' => 'found', 'source' => 'X', 'include' => 1, 'title' => 'El Quijote', 'authors' => 'Miguel de Cervantes', 'udc' => '821.134.2', 'signature' => '', 'subjects' => ''],
+        ]])->assertSessionDoesntHaveErrors();
+        $this->assertSame('821.134.2 CER qui', Copy::firstOrFail()->signature);
+
+        Copy::query()->update(['signature' => null]);
+        $this->post("/bibliotecas/{$lib->id}/etiquetas/generar")->assertRedirect();
+        $this->assertSame('821.134.2 CER qui', Copy::firstOrFail()->signature);
+    }
 }

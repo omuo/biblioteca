@@ -34,6 +34,39 @@
 
     Object.keys(inputs).forEach(function (f) { inputs[f].addEventListener('input', function () { render(f); }); });
 
+
+    // Signatura: se recalcula (CDU + 3 letras del autor + 3 del título) mientras no se edite a mano.
+    var sig = inputs.signature;
+    if (sig) {
+      var manual = false;
+      var ARTICLES = ['el', 'la', 'los', 'las', 'lo', 'un', 'una', 'unos', 'unas', 'the', 'a', 'an', 'l', 'le', 'les', 'il', 'der', 'die', 'das'];
+      var PARTICLES = ['de', 'del', 'la', 'las', 'los', 'van', 'von', 'der', 'da', 'di', 'y'];
+      var letters = function (t) { return t.replace(/[^\p{L}]/gu, '').slice(0, 3); };
+      var surname = function (n) {
+        n = n.trim();
+        if (n.indexOf(',') >= 0) { return n.split(',')[0]; }
+        var w = n.split(/\s+/), last = w.pop() || '';
+        while (w.length && PARTICLES.indexOf(last.toLowerCase()) >= 0) { last = w.pop(); }
+        return last;
+      };
+      var noArticle = function (t) {
+        t = t.replace(/^[^\p{L}\p{N}]+/u, '');
+        var m = t.match(/^(\p{L}+)(?:['’]|\s+)(.+)$/su);
+        return m && ARTICLES.indexOf(m[1].toLowerCase()) >= 0 ? m[2] : t;
+      };
+      var val = function (f) { return inputs[f] ? norm(inputs[f].value) : ''; };
+      var compute = function () {
+        // «Apellido, Nombre» (una sola coma) es un autor; con más comas se toma el primer autor.
+        var sorted = inputs.authors && inputs.authors.getAttribute('data-sort');
+        var author = sorted && val('authors') === inputs.authors.defaultValue ? sorted : (val('authors').match(/,/g) || []).length === 1 ? val('authors') : val('authors').split(',')[0];
+        return [val('udc') || val('dewey'), letters(surname(author)).toUpperCase(), letters(noArticle(val('title'))).toLowerCase()].filter(Boolean).join(' ');
+      };
+      sig.addEventListener('input', function (e) { if (e.isTrusted) { manual = true; } });
+      ['title', 'authors', 'udc', 'dewey'].forEach(function (f) {
+        if (inputs[f]) { inputs[f].addEventListener('input', function () { if (!manual) { sig.value = compute(); } }); }
+      });
+    }
+
     box.querySelectorAll('[data-use-source]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var c = cands[parseInt(btn.getAttribute('data-use-source'), 10)];
