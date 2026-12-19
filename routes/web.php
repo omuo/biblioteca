@@ -106,6 +106,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::put('catalogo/{work}/lectura', [ReadingController::class, 'save'])->name('readings.save');
             Route::delete('catalogo/{work}/lectura', [ReadingController::class, 'destroy'])->name('readings.destroy');
 
+            Route::post('etiquetas/generar', [LabelController::class, 'fill'])->name('labels.fill');
             Route::get('etiquetas', [LabelController::class, 'index'])->name('labels');
             Route::get('exportar/marc.{format}', [MarcController::class, 'library'])->whereIn('format', ['xml', 'mrc'])->name('export.marc');
             Route::get('exportar', [ExportController::class, 'show'])->name('export');

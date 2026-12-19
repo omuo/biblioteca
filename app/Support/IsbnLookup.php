@@ -78,7 +78,7 @@ class IsbnLookup
     }
 
     /** Campos que se pueden fusionar entre fuentes. */
-    public const FIELDS = ['title', 'subtitle', 'original_title', 'authors', 'publisher', 'place', 'published', 'edition_number', 'pages', 'language', 'series', 'genre', 'dewey', 'udc', 'subjects', 'summary', 'contents', 'illustrations', 'dimensions', 'weight_g', 'binding', 'oclc', 'lccn', 'legal_deposit', 'url', 'notes'];
+    public const FIELDS = ['title', 'subtitle', 'original_title', 'authors', 'author_sort', 'publisher', 'place', 'published', 'edition_number', 'pages', 'language', 'series', 'genre', 'dewey', 'udc', 'subjects', 'summary', 'contents', 'illustrations', 'dimensions', 'weight_g', 'binding', 'oclc', 'lccn', 'legal_deposit', 'url', 'notes'];
 
     /**
      * Ficha propuesta: para cada campo, el primer valor no vacío por orden de fuentes (BNE, Google, Open Library).
@@ -155,7 +155,7 @@ class IsbnLookup
             $out[] = [
                 'title' => $v['title'], 'subtitle' => $v['subtitle'] ?? null, 'authors' => array_values($v['authors'] ?? []),
                 'publisher' => $v['publisher'] ?? null, 'published' => isset($v['publishedDate']) ? substr($v['publishedDate'], 0, 10) : null,
-                'pages' => $v['pageCount'] ?? null, 'language' => $v['language'] ?? null, 'summary' => $v['description'] ?? null,
+                'pages' => $v['pageCount'] ?? null, 'language' => Languages::normalize($v['language'] ?? null), 'summary' => $v['description'] ?? null,
                 'isbn' => $isbn ? Isbn::clean($isbn) : null, 'cover_url' => null, 'source' => 'Google Books',
             ];
         }
@@ -209,7 +209,7 @@ class IsbnLookup
             'title' => $v['title'] ?? null, 'subtitle' => $v['subtitle'] ?? null,
             'authors' => array_values($v['authors'] ?? []), 'publisher' => $v['publisher'] ?? null,
             'published' => isset($v['publishedDate']) ? substr($v['publishedDate'], 0, 10) : null,
-            'pages' => $v['pageCount'] ?? null, 'language' => $v['language'] ?? null,
+            'pages' => $v['pageCount'] ?? null, 'language' => Languages::normalize($v['language'] ?? null),
             'summary' => isset($v['description']) ? trim(html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '</p>'], "\n", $v['description'])))) : null,
             'subjects' => $subjects, 'url' => $v['infoLink'] ?? null,
             'covers' => $cover ? [$cover, preg_replace('/zoom=\d/', 'zoom=0', $cover)] : [],

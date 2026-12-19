@@ -27,4 +27,20 @@ class LabelController extends CatalogController
 
         return view('catalog.labels', ['library' => $library, 'labels' => $labels]);
     }
+
+    /** Rellena la signatura de los ejemplares que no la tienen. */
+    public function fill(Library $library)
+    {
+        $this->canEdit($library);
+        $n = 0;
+        $library->copies()->where(fn ($q) => $q->whereNull('signature')->orWhere('signature', ''))
+            ->with('edition.work.contributions.person')->each(function (Copy $c) use (&$n) {
+                if ($sig = Signature::forWork($c->edition->work)) {
+                    $c->forceFill(['signature' => $sig])->save();
+                    $n++;
+                }
+            });
+
+        return back()->with('status', __('catalog.signatures_filled', ['n' => $n]));
+    }
 }

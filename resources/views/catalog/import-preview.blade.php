@@ -28,7 +28,7 @@
                         'genre' => ['catalog.genre', ''], 'dewey' => ['catalog.dewey', ''], 'udc' => ['catalog.udc', ''],
                         'subjects' => ['catalog.subjects', 'full'], 'binding' => ['catalog.binding', ''], 'dimensions' => ['catalog.dimensions', ''],
                         'illustrations' => ['catalog.illustrations', ''], 'weight_g' => ['catalog.weight', ''], 'oclc' => ['OCLC', ''],
-                        'lccn' => ['LCCN', ''], 'legal_deposit' => ['catalog.legal_deposit', ''], 'url' => ['catalog.url', 'full'],
+                        'signature' => ['catalog.signature', ''], 'lccn' => ['LCCN', ''], 'legal_deposit' => ['catalog.legal_deposit', ''], 'url' => ['catalog.url', 'full'],
                     ];
                 @endphp
                 <div class="lookup" data-candidates='@json($cands)'>
@@ -52,8 +52,12 @@
                         </div>
                         <div class="form-grid lookup-fields">
                             @foreach ($fields as $f => [$label, $cls])
-                            <div class="{{ $cls }}"><label>{{ str_contains($label, '.') ? __($label) : $label }}<input type="text" data-field="{{ $f }}" name="rows[{{ $i }}][{{ $f }}]" value="{{ $r[$f] ?? '' }}"></label><div class="alts" data-alts="{{ $f }}"></div></div>
+                            <div class="{{ $cls }}"><label>{{ str_contains($label, '.') ? __($label) : $label }}@if ($f === 'language')<select data-field="language" name="rows[{{ $i }}][language]"><option value="">—</option>@foreach (\App\Support\Languages::options($r['language'] ?? null) as $code => $name)<option value="{{ $code }}" @selected(($r['language'] ?? '') === $code)>{{ $name }}</option>@endforeach</select>@else<input type="text" data-field="{{ $f }}" @if ($f === 'authors' && ! empty($r['author_sort_first'])) data-sort="{{ $r['author_sort_first'] }}" @endif name="rows[{{ $i }}][{{ $f }}]" value="{{ $r[$f] ?? '' }}">@endif</label><div class="alts" data-alts="{{ $f }}"></div></div>
                             @endforeach
+                            <div class="full unesco" data-search="{{ route('subjects.unesco', $library) }}" data-add="{{ route('subjects.unesco.add', $library) }}" data-token="{{ csrf_token() }}" data-error="{{ __('catalog.unesco_error') }}">
+                                <label>{{ __('catalog.unesco_search') }}<input type="search" autocomplete="off" maxlength="100" placeholder="{{ __('catalog.unesco_placeholder') }}" data-unesco-input></label>
+                                <div class="chips" data-unesco-results></div>
+                            </div>
                             <div class="full"><label>{{ __('catalog.summary') }}<textarea data-field="summary" name="rows[{{ $i }}][summary]" rows="4">{{ $r['summary'] ?? '' }}</textarea></label><div class="alts" data-alts="summary"></div></div>
                             <div class="full"><label>{{ __('catalog.contents') }}<textarea data-field="contents" name="rows[{{ $i }}][contents]" rows="2">{{ $r['contents'] ?? '' }}</textarea></label></div>
                         </div>
@@ -77,5 +81,6 @@
         <div class="form-actions"><button type="submit">{{ __('catalog.confirm_import') }}</button><a class="btn secondary" href="{{ route('import', $library) }}">{{ __('catalog.cancel') }}</a></div>
     </div>
 </form>
-<script src="{{ asset('js/lookup.js') }}?v=1" defer></script>
+<script src="{{ asset('js/lookup.js') }}?v=2" defer></script>
+<script src="{{ asset('js/unesco.js') }}?v=2" defer></script>
 @endsection

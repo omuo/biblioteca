@@ -223,18 +223,9 @@ class Marc
         return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $s);
     }
 
-    /** Códigos MARC de idioma (3 letras, ISO 639-2/B) para los más comunes; si ya son de 3 letras se respetan. */
+    /** Código MARC de idioma (3 letras, ISO 639-2/B) a partir del código interno de 2 letras. */
     public static function langCode(?string $lang): ?string
     {
-        $l = mb_strtolower(trim((string) $lang));
-        if ($l === '') {
-            return null;
-        }
-        $map = ['es' => 'spa', 'español' => 'spa', 'castellano' => 'spa', 'en' => 'eng', 'inglés' => 'eng', 'ingles' => 'eng', 'english' => 'eng',
-            'fr' => 'fre', 'francés' => 'fre', 'frances' => 'fre', 'de' => 'ger', 'alemán' => 'ger', 'aleman' => 'ger', 'it' => 'ita', 'italiano' => 'ita',
-            'pt' => 'por', 'portugués' => 'por', 'portugues' => 'por', 'ca' => 'cat', 'catalán' => 'cat', 'catalan' => 'cat', 'gl' => 'glg', 'gallego' => 'glg',
-            'eu' => 'baq', 'euskera' => 'baq', 'la' => 'lat', 'latín' => 'lat', 'latin' => 'lat', 'ru' => 'rus', 'ruso' => 'rus', 'ja' => 'jpn', 'zh' => 'chi', 'ar' => 'ara', 'el' => 'gre', 'nl' => 'dut'];
-
-        return $map[$l] ?? (preg_match('/^[a-z]{3}$/', $l) ? $l : null);
+        return Languages::marc($lang);
     }
 }

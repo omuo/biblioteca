@@ -13,6 +13,7 @@
                 <a href="{{ route('organize', $library) }}">{{ __('catalog.organize') }}</a>
                 @if ($canEdit)<a href="{{ route('catalog.trash', $library) }}">{{ __('app.nav.trash') }}</a>@endif
                 <a href="{{ route('labels', $library) }}">{{ __('catalog.print_labels') }}</a>
+                @if ($canEdit)<form method="post" action="{{ route('labels.fill', $library) }}">@csrf<button type="submit" class="linklike">{{ __('catalog.fill_signatures') }}</button></form>@endif
                 <a href="{{ route('export', $library) }}">{{ __('catalog.export_link') }}</a>
             </div>
         </details>

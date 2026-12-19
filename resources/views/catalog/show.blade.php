@@ -48,7 +48,7 @@
             @if ($main->publisher)<div><dt>{{ __('catalog.publisher') }}</dt><dd>{{ $main->publisher }}</dd></div>@endif
             @if ($main->published)<div><dt>{{ __('catalog.published') }}</dt><dd>{{ $main->published }}</dd></div>@endif
             @if ($main->pages)<div><dt>{{ __('catalog.pages') }}</dt><dd>{{ $main->pages }}</dd></div>@endif
-            @if ($work->language)<div><dt>{{ __('catalog.language') }}</dt><dd>{{ $work->language }}</dd></div>@endif
+            @if ($work->language)<div><dt>{{ __('catalog.language') }}</dt><dd>{{ \App\Support\Languages::name($work->language) }}</dd></div>@endif
             @if ($main->isbn)<div><dt>ISBN</dt><dd>{{ $main->isbn }}</dd></div>@endif
             <div><dt>{{ __('catalog.copies') }}</dt><dd>{{ $work->editions->sum(fn ($e) => $e->copies->count()) }}</dd></div>
         </dl>
@@ -79,9 +79,9 @@
                 @endforeach
                 @foreach ($work->contributions->whereNotIn('role', ['author', 'translator', 'illustrator', 'editor'])->groupBy('role') as $role => $l)<dt>{{ __('catalog.contributor_roles.'.$role) }}</dt><dd>{{ $l->pluck('person.name')->implode(', ') }}</dd>@endforeach
                 <dt>{{ __('catalog.series') }}</dt><dd>{!! $work->series ? e($work->series.($work->series_volume ? ' · '.$work->series_volume : '')) : $dash !!}</dd>
-                <dt>{{ __('catalog.language') }}</dt><dd>{!! $work->language ? e($work->language) : $dash !!}</dd>
+                <dt>{{ __('catalog.language') }}</dt><dd>{!! $work->language ? e(\App\Support\Languages::name($work->language)) : $dash !!}</dd>
                 @unless ($mag || $map)
-                <dt>{{ __('catalog.original_language') }}</dt><dd>{!! $work->original_language ? e($work->original_language) : $dash !!}</dd>
+                <dt>{{ __('catalog.original_language') }}</dt><dd>{!! $work->original_language ? e(\App\Support\Languages::name($work->original_language)) : $dash !!}</dd>
                 <dt>{{ __('catalog.first_published') }}</dt><dd>{!! $work->first_published ? e($work->first_published) : $dash !!}</dd>
                 <dt>{{ __('catalog.country') }}</dt><dd>{!! $work->country ? e($work->country) : $dash !!}</dd>
                 @endunless
@@ -136,6 +136,7 @@
             <div>
                 <strong>{{ $c->location_id ? ($locations[$c->location_id] ?? '—') : __('catalog.no_location') }}</strong>
                 <span class="badge">{{ __('catalog.conditions.'.$c->condition) }}</span>
+                @if ($c->signature)<span class="badge ok" title="{{ __('catalog.signature') }}">{{ $c->signature }}</span>@endif
                 @if ($c->acquired_on || $c->acquired_from)<div class="muted">{{ __('catalog.acquired') }}: {{ $c->acquired_on?->format('d/m/Y') }} {{ $c->acquired_from }}</div>@endif
                 @if ($c->signature || $c->inventory_number || $c->barcode)<div class="muted">{{ collect([$c->signature ? __('catalog.signature').': '.$c->signature : null, $c->inventory_number ? __('catalog.inventory_number').': '.$c->inventory_number : null, $c->barcode ? __('catalog.barcode').': '.$c->barcode : null])->filter()->implode(' · ') }}</div>@endif
                 @if ($c->acquisition_method)<div class="muted">{{ __('catalog.acquisition_method') }}: {{ __('catalog.methods.'.$c->acquisition_method) }}</div>@endif

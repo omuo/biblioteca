@@ -16,9 +16,11 @@
         <div><x-field name="series" :label="__('catalog.series')" :value="$work->series" /></div>
         <div><x-field name="series_volume" :label="__('catalog.series_volume')" :value="$work->series_volume" /></div>
         @endif
-        <div><x-field name="language" :label="__('catalog.language')" :value="$work->language" :hint="__('catalog.language_hint')" maxlength="10" /></div>
+        <div><label for="language">{{ __('catalog.language') }}</label>
+            <select id="language" name="language"><option value="">—</option>@foreach (\App\Support\Languages::options(old('language', $work->language)) as $code => $lname)<option value="{{ $code }}" @selected(\App\Support\Languages::normalize(old('language', $work->language)) === $code)>{{ $lname }}</option>@endforeach</select></div>
         @if (! $mag && ! $map)
-        <div><x-field name="original_language" :label="__('catalog.original_language')" :value="$work->original_language" :hint="__('catalog.language_hint')" maxlength="10" /></div>
+        <div><label for="original_language">{{ __('catalog.original_language') }}</label>
+            <select id="original_language" name="original_language"><option value="">—</option>@foreach (\App\Support\Languages::options(old('original_language', $work->original_language)) as $code => $lname)<option value="{{ $code }}" @selected(\App\Support\Languages::normalize(old('original_language', $work->original_language)) === $code)>{{ $lname }}</option>@endforeach</select></div>
         <div><x-field name="first_published" :label="__('catalog.first_published')" :value="$work->first_published" :hint="__('catalog.first_published_hint')" maxlength="20" /></div>
         @endif
         @if (! $mag && ! $map)<div><x-field name="country" :label="__('catalog.country')" :value="$work->country" maxlength="60" /></div>@endif
@@ -54,7 +56,7 @@
         <p class="muted">{{ __('catalog.unesco_help') }}</p>
         <div class="chips" data-unesco-results></div>
     </div>
-    <script src="{{ asset('js/unesco.js') }}?v=1" defer></script>
+    <script src="{{ asset('js/unesco.js') }}?v=2" defer></script>
     <x-field name="tags" :label="__('catalog.tags')" :value="$tagsText" :hint="__('catalog.tags_hint')" />
     <label for="summary">{{ __('catalog.summary') }}</label>
     <textarea id="summary" name="summary" rows="4" maxlength="10000">{{ old('summary', $work->summary) }}</textarea>

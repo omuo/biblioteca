@@ -51,6 +51,7 @@ class CalibreStyleTest extends TestCase
         $res->assertSee('value="400"', false); // páginas desde Google
         $res->assertSee('https://books.google.com/c.jpg?zoom=1', false);
         $res->assertSee('History');
+        $res->assertSee('name="rows[0][signature]"', false)->assertSee('data-unesco-input', false);
     }
 
     public function test_edit_form_includes_main_edition_and_saves_it(): void
