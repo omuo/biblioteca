@@ -160,4 +160,8 @@ return [
     'main_issue' => 'Issue (publication data and cover)',
     'main_sheet' => 'Sheet (publication data and cover)',
     'main_edition_help' => 'This form edits the first edition. Other editions are edited from their own card on the record page.',
+
+    'view' => ['label' => 'Catalogue view', 'portadas' => 'Covers', 'lista' => 'List', 'tabla' => 'Table', 'sort' => 'Sort by', 'per_page' => 'Per page', 'columns' => 'Columns', 'apply' => 'Apply',
+        'sorts' => ['titulo' => 'Title', 'autor' => 'Author', 'anio' => 'Publication year', 'recientes' => 'Recently added']],
+    'cols' => ['kind' => 'Type', 'author' => 'Author', 'publisher' => 'Publisher', 'published' => 'Publication date', 'isbn' => 'ISBN', 'language' => 'Language', 'pages' => 'Pages', 'series' => 'Series', 'dewey' => 'DDC', 'udc' => 'UDC', 'genre' => 'Genre', 'categories' => 'Categories', 'subjects' => 'Subjects', 'tags' => 'Tags', 'signature' => 'Call number', 'location' => 'Location', 'copies' => 'Copies', 'first_published' => 'First published', 'country' => 'Country'],
 ];

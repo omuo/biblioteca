@@ -160,4 +160,8 @@ return [
     'main_issue' => 'Número (datos de publicación y portada)',
     'main_sheet' => 'Hoja (datos de publicación y portada)',
     'main_edition_help' => 'Este formulario edita la primera edición. Las demás se editan desde su propia tarjeta en la ficha.',
+
+    'view' => ['label' => 'Vista del catálogo', 'portadas' => 'Portadas', 'lista' => 'Lista', 'tabla' => 'Tabla', 'sort' => 'Ordenar por', 'per_page' => 'Por página', 'columns' => 'Columnas', 'apply' => 'Aplicar',
+        'sorts' => ['titulo' => 'Título', 'autor' => 'Autor', 'anio' => 'Año de publicación', 'recientes' => 'Añadidos recientemente']],
+    'cols' => ['kind' => 'Tipo', 'author' => 'Autor', 'publisher' => 'Editorial', 'published' => 'Fecha de publicación', 'isbn' => 'ISBN', 'language' => 'Idioma', 'pages' => 'Páginas', 'series' => 'Serie', 'dewey' => 'CDD', 'udc' => 'CDU', 'genre' => 'Género', 'categories' => 'Categorías', 'subjects' => 'Materias', 'tags' => 'Etiquetas', 'signature' => 'Signatura', 'location' => 'Ubicación', 'copies' => 'Ejemplares', 'first_published' => 'Año 1.ª publicación', 'country' => 'País'],
 ];
