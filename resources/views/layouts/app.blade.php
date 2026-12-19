@@ -55,6 +55,8 @@
     @if (session('warning'))<div class="flash warn" role="alert"><x-icon name="alert" /><div>{{ session('warning') }}</div></div>@endif
     @yield('content')
 </main>
+<dialog id="modal" class="modal" aria-label="{{ __('ui.details') }}"><div id="modal-body"></div></dialog>
+<script src="{{ asset('js/modal.js') }}?v=1" defer></script>
 </div>
 </body>
 </html>

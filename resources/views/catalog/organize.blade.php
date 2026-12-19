@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('title', __('catalog.organize'))
 @section('content')
-<p class="breadcrumb"><a href="{{ route('works.index', $library) }}">{{ $library->name }}</a></p>
 <x-page-header :title="__('catalog.organize')" />
+@include('libraries._tabs', ['library' => $library, 'active' => 'organize'])
 
 <div class="card">
     <h2>{{ __('catalog.locations') }}</h2>

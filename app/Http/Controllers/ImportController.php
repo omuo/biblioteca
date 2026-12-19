@@ -74,10 +74,15 @@ class ImportController extends CatalogController
 
                 continue;
             }
-            $found = $lookup->find($key);
-            $rows[] = $found
-                ? array_merge(['isbn' => $key, 'status' => 'found'], $found, self::flatten($found))
-                : ['isbn' => $key, 'status' => 'notfound', 'notes' => $lookup->notes];
+            $cands = $lookup->findAll($key);
+            if ($cands) {
+                $merged = IsbnLookup::merge($cands);
+                $rows[] = array_merge(['isbn' => $key, 'status' => 'found', 'source' => implode(' + ', array_column($cands, 'source')), 'notes_src' => $lookup->notes],
+                    $merged, self::flatten($merged), ['candidates' => array_map(fn ($c) => array_merge($c, self::flatten($c)), $cands),
+                        'covers' => array_values(array_unique(collect($cands)->pluck('covers')->flatten()->filter()->all()))]);
+            } else {
+                $rows[] = ['isbn' => $key, 'status' => 'notfound', 'notes' => $lookup->notes];
+            }
         }
 
         return view('catalog.import-preview', [
@@ -156,6 +161,8 @@ class ImportController extends CatalogController
                     'dewey' => $found ? Str::limit($row['dewey'] ?? '', 40, '') ?: null : null,
                     'udc' => $found ? Str::limit($row['udc'] ?? '', 60, '') ?: null : null,
                     'subtitle' => $found ? Str::limit($row['subtitle'] ?? '', 255, '') ?: null : null,
+                    'original_title' => $found ? Str::limit($row['original_title'] ?? '', 255, '') ?: null : null,
+                    'contents' => $found ? Str::limit($row['contents'] ?? '', 10000, '') ?: null : null,
                     'summary' => $found ? Str::limit($row['summary'] ?? '', 10000, '') ?: null : null,
                     'language' => $found ? Str::limit($row['language'] ?? '', 10, '') ?: null : null,
                     'pending' => ! $found,
@@ -167,7 +174,7 @@ class ImportController extends CatalogController
                 if ($found) {
                     $subjects = collect(explode(';', (string) ($row['subjects'] ?? '')))->map(fn ($t) => Str::limit(trim($t), 200, ''))->filter()->unique(fn ($t) => mb_strtolower($t))->take(30)->all();
                     if ($subjects) {
-                        $scheme = ($row['source'] ?? '') === 'BNE' ? 'bne' : (($row['source'] ?? '') === 'MARCXML' ? 'other' : 'own');
+                        $scheme = str_starts_with((string) ($row['source'] ?? ''), 'BNE') ? 'bne' : (($row['source'] ?? '') === 'MARCXML' ? 'other' : 'own');
                         Subject::syncNames($library, $work, $subjects, $scheme);
                     }
                     foreach (array_slice(array_filter(array_map('trim', explode(',', (string) ($row['authors'] ?? '')))), 0, 10) as $i => $name) {
@@ -184,6 +191,13 @@ class ImportController extends CatalogController
                     'edition_number' => $found ? Str::limit($row['edition_number'] ?? '', 50, '') ?: null : null,
                     'illustrations' => $found ? Str::limit($row['illustrations'] ?? '', 100, '') ?: null : null,
                     'dimensions' => $found ? Str::limit($row['dimensions'] ?? '', 50, '') ?: null : null,
+                    'binding' => $found ? Str::limit($row['binding'] ?? '', 50, '') ?: null : null,
+                    'oclc' => $found ? Str::limit(preg_replace('/\D+/', '', (string) ($row['oclc'] ?? '')), 30, '') ?: null : null,
+                    'lccn' => $found ? Str::limit($row['lccn'] ?? '', 30, '') ?: null : null,
+                    'legal_deposit' => $found ? Str::limit($row['legal_deposit'] ?? '', 40, '') ?: null : null,
+                    'weight_g' => $found && ctype_digit((string) ($row['weight_g'] ?? '')) ? min((int) $row['weight_g'], 100000) ?: null : null,
+                    'url' => $found && preg_match('#^https?://#i', (string) ($row['url'] ?? '')) ? Str::limit($row['url'], 500, '') : null,
+                    'notes' => $found ? Str::limit($row['notes'] ?? '', 5000, '') ?: null : null,
                     'pages' => $found && ctype_digit((string) ($row['pages'] ?? '')) ? min((int) $row['pages'], 100000) ?: null : null,
                 ]);
                 $edition->library_id = $library->id;

@@ -14,8 +14,18 @@ use Illuminate\Validation\ValidationException;
 
 class LibraryController extends Controller
 {
-    /** Ficha de la biblioteca. En la fase 2 aquí vivirá el catálogo. */
+    /** Entrar en una biblioteca lleva directo a su catálogo; quien no ve el catálogo va a la gestión. */
     public function show(Request $request, Library $library)
+    {
+        abort_unless(Gate::allows('view-library', $library) || Gate::allows('manage-library', $library), 403);
+
+        return $request->user()->roleIn($library)
+            ? redirect()->route('works.index', $library)
+            : redirect()->route('libraries.manage', $library);
+    }
+
+    /** Gestión de la biblioteca: miembros (y, desde las pestañas, auditoría). */
+    public function manage(Request $request, Library $library)
     {
         $user = $request->user();
         abort_unless(Gate::allows('view-library', $library) || Gate::allows('manage-library', $library), 403);

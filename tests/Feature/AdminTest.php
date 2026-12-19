@@ -138,7 +138,8 @@ class AdminTest extends TestCase
     {
         $admin = $this->login(['is_super_admin' => true]);
         $lib = Library::create(['name' => 'Familia']);
-        $this->get("/bibliotecas/{$lib->id}")->assertOk()->assertSee(__('app.library.no_catalog_access'));
+        $this->get("/bibliotecas/{$lib->id}")->assertRedirect("/bibliotecas/{$lib->id}/gestion");
+        $this->get("/bibliotecas/{$lib->id}/gestion")->assertOk()->assertSee(__('app.library.no_catalog_access'));
         $this->assertFalse($admin->can('view-library', $lib));
         $this->assertFalse($admin->can('edit-catalog', $lib));
         $this->assertTrue($admin->can('manage-library', $lib));
@@ -174,7 +175,7 @@ class AdminTest extends TestCase
         $lib = Library::create(['name' => 'Familia']);
         $reader = $this->login();
         $lib->members()->attach($reader->id, ['role' => 'reader']);
-        $this->get("/bibliotecas/{$lib->id}")->assertOk();
+        $this->get("/bibliotecas/{$lib->id}")->assertRedirect("/bibliotecas/{$lib->id}/catalogo");
         $this->post("/bibliotecas/{$lib->id}/miembros", ['username' => 'xx', 'role' => 'admin'])->assertForbidden();
     }
 

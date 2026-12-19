@@ -1,13 +1,13 @@
 @extends('layouts.app')
 @section('title', __('loans.title'))
 @section('content')
-<p class="breadcrumb"><a href="{{ route('works.index', $library) }}">{{ $library->name }}</a></p>
 <x-page-header :title="__('loans.title')">
     <x-slot:actions>
         <a class="btn {{ $scope === 'open' ? '' : 'secondary' }}" href="{{ route('loans.index', $library) }}">{{ __('loans.open') }}</a>
         <a class="btn {{ $scope === 'history' ? '' : 'secondary' }}" href="{{ route('loans.index', [$library, 'ver' => 'historial']) }}">{{ __('loans.history') }}</a>
     </x-slot:actions>
 </x-page-header>
+@include('libraries._tabs', ['library' => $library, 'active' => 'loans'])
 @unless ($canEdit)<p class="muted">{{ __('loans.mine_only') }}</p>@endunless
 <div class="card">
 @forelse ($loans as $l)
