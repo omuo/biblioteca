@@ -83,4 +83,15 @@ class SignatureUnescoTest extends TestCase
         $this->post("/bibliotecas/{$lib->id}/etiquetas/generar")->assertRedirect();
         $this->assertSame('821.134.2 CER qui', Copy::firstOrFail()->signature);
     }
+
+    public function test_language_is_stored_as_two_letter_code_and_shown_by_name(): void
+    {
+        $lib = $this->lib();
+        $this->post("/bibliotecas/{$lib->id}/catalogo", ['title' => 'Idioma', 'language' => 'spa', 'original_language' => 'eng'])->assertSessionDoesntHaveErrors();
+        $w = Work::firstOrFail();
+        $this->assertSame('es', $w->language);
+        $this->assertSame('en', $w->original_language);
+        $this->get("/bibliotecas/{$lib->id}/catalogo/{$w->id}")->assertOk()->assertSee('Español')->assertSee('Inglés');
+        $this->get("/bibliotecas/{$lib->id}/catalogo/{$w->id}/editar")->assertOk()->assertSee('<option value="es" selected>', false);
+    }
 }

@@ -10,6 +10,7 @@ use App\Models\Work;
 use App\Support\Audit;
 use App\Support\BneSru;
 use App\Support\Isbn;
+use App\Support\Languages;
 use App\Support\IsbnLookup;
 use App\Support\Signature;
 use Illuminate\Http\Request;
@@ -98,6 +99,7 @@ class ImportController extends CatalogController
         return [
             'authors' => implode(', ', $r['authors'] ?? []),
             'subjects' => implode('; ', $r['subjects'] ?? []),
+            'language' => Languages::normalize($r['language'] ?? null),
             'author_sort_first' => $r['author_sort'][0] ?? '',
             'signature' => Signature::build($r['udc'] ?? ($r['dewey'] ?? null), $r['author_sort'][0] ?? $r['authors'][0] ?? null, $r['title'] ?? null),
         ];

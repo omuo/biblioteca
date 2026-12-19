@@ -166,7 +166,7 @@ class BneSru
             'publisher' => self::clean($publisher),
             'published' => preg_match('/\b(1\d{3}|20\d{2})\b/', (string) $date, $m) ? $m[1] : null,
             'pages' => preg_match('/\b(\d{1,5})\b/', (string) $pages, $m) ? (int) $m[1] : null,
-            'language' => $lang ? substr($lang, 0, 3) : null,
+            'language' => $lang ? Languages::normalize(substr($lang, 0, 3)) : null,
             'summary' => self::subs($xp, $rec, '520', 'a')[0] ?? null,
             'contents' => $contents !== '' ? mb_substr($contents, 0, 10000) : null,
             'isbn' => $isbn ? Isbn::clean($isbn) : null,

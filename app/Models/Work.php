@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use App\Support\Languages;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,6 +20,17 @@ class Work extends Model
     protected function casts(): array
     {
         return ['pending' => 'boolean'];
+    }
+
+    /** El idioma se guarda siempre como código ISO 639-1 de 2 letras (spa, «Español»… → es). */
+    protected function language(): Attribute
+    {
+        return Attribute::make(set: fn (?string $v) => Languages::normalize($v));
+    }
+
+    protected function originalLanguage(): Attribute
+    {
+        return Attribute::make(set: fn (?string $v) => Languages::normalize($v));
     }
 
     public function editions(): HasMany
