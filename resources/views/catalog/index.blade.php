@@ -13,11 +13,11 @@
                 <a href="{{ route('organize', $library) }}">{{ __('catalog.organize') }}</a>
                 @if ($canEdit)<a href="{{ route('catalog.trash', $library) }}">{{ __('app.nav.trash') }}</a>@endif
                 <a href="{{ route('export', $library) }}">{{ __('catalog.export_link') }}</a>
-                <a href="{{ route('libraries.show', $library) }}">{{ __('catalog.library_page') }}</a>
             </div>
         </details>
     </x-slot:actions>
 </x-page-header>
+@include('libraries._tabs', ['library' => $library, 'active' => 'catalog'])
 
 <div class="chips" aria-label="{{ __('catalog.kind') }}">
     <a href="{{ route('works.index', array_merge(['library' => $library], request()->except('tipo', 'page'))) }}" @class(['on' => ! $kind])>{{ __('catalog.all_kinds') }}</a>

@@ -1,7 +1,6 @@
 @extends('layouts.app')
 @section('title', __('readings.title'))
 @section('content')
-<p class="breadcrumb"><a href="{{ route('works.index', $library) }}">{{ $library->name }}</a></p>
 <x-page-header :title="__('readings.title')">
     <x-slot:actions>
         <a class="btn {{ $status ? 'secondary' : '' }}" href="{{ route('readings.index', $library) }}">{{ __('catalog.all') }}</a>
@@ -10,6 +9,7 @@
         @endforeach
     </x-slot:actions>
 </x-page-header>
+@include('libraries._tabs', ['library' => $library, 'active' => 'readings'])
 <p class="muted">{{ __('readings.private') }}</p>
 <div class="card">
 @forelse ($readings as $r)

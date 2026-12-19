@@ -154,17 +154,40 @@ class WorkController extends CatalogController
     public function edit(Library $library, Work $work)
     {
         $this->canEdit($library);
+        $data = $this->formData($library, $work, withEdition: false);
+        // Un solo formulario para la obra y su edición principal; las demás ediciones se editan desde su tarjeta.
+        $data['edition'] = $work->editions()->orderBy('id')->first() ?? new Edition;
+        $data['editEdition'] = true;
+        $data['editionCount'] = $work->editions()->count();
 
-        return view('catalog.work-form', $this->formData($library, $work, withEdition: false));
+        return view('catalog.work-form', $data);
     }
 
     public function update(Request $request, Library $library, Work $work)
     {
         $this->canEdit($library);
         $data = $this->validated($request, $library, $work);
-        DB::transaction(function () use ($work, $data, $library) {
+        DB::transaction(function () use ($work, $data, $library, $request) {
             $work->fill($data['work'])->save();
             $this->syncRelations($work, $library, $data);
+
+            $edition = $work->editions()->orderBy('id')->first();
+            if ($edition) {
+                $edition->fill($data['edition'] ?? [])->save();
+                if ($request->boolean('remove_cover') && $edition->cover_path) {
+                    \Illuminate\Support\Facades\Storage::disk('local')->delete($edition->cover_path);
+                    $edition->forceFill(['cover_path' => null, 'cover_url' => null])->save();
+                }
+            } elseif ($data['edition']) {
+                $edition = new Edition($data['edition']);
+                $edition->library_id = $library->id;
+                $edition->work_id = $work->id;
+                $edition->save();
+                $work->forceFill(['pending' => false])->save();
+            }
+            if ($edition) {
+                EditionController::storeCover($request, $library, $edition);
+            }
         });
         Audit::log('work.updated', $work, ['title' => $work->title], $library->id);
 
@@ -236,9 +259,11 @@ class WorkController extends CatalogController
             'issn' => ['nullable', 'string', 'regex:/^\d{4}-?\d{3}[\dXx]$/'],
         ];
         CopyController::commaPrice($request);
-        $hasEdition = ! $work && (collect(EditionController::FIELDS)->contains(fn ($f) => filled($request->input($f))) || $request->hasFile('cover'));
+        $primary = $work?->editions()->orderBy('id')->first();
+        $hasEdition = $primary !== null || (collect(EditionController::FIELDS)->contains(fn ($f) => filled($request->input($f))) || $request->hasFile('cover'));
+        $rules += EditionController::rules($library, $primary);
+        $rules += ['remove_cover' => ['nullable', 'boolean']];
         if (! $work) {
-            $rules += EditionController::rules($library, null);
             $rules += [
                 'add_copy' => ['nullable', 'boolean'],
                 'location_id' => ['nullable', Rule::exists('locations', 'id')->where('library_id', $library->id)],

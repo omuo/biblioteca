@@ -3,14 +3,8 @@
 @section('content')
 <h1>{{ $library->name }} @if($role)<span class="badge">{{ $role->label() }}</span>@endif</h1>
 @if ($library->description)<p>{{ $library->description }}</p>@endif
-<div class="card">
-    @if ($role)
-        <p><a class="btn" href="{{ route('works.index', $library) }}"><x-icon name="book" />{{ __('catalog.title') }}</a></p>
-    @else
-        <p class="muted">{{ __('app.library.no_catalog_access') }}</p>
-    @endif
-    @can('manage-library', $library)<p><a href="{{ route('libraries.audit', $library) }}">{{ __('app.nav.audit') }}</a></p>@endcan
-</div>
+@include('libraries._tabs', ['library' => $library, 'active' => 'members'])
+@unless ($role)<p class="muted">{{ __('app.library.no_catalog_access') }}</p>@endunless
 @can('manage-library', $library)
 <div class="card">
     <h2>{{ __('app.members.title') }}</h2>

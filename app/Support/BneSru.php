@@ -108,22 +108,42 @@ class BneSru
         return $v;
     }
 
+    private static function control(\DOMXPath $xp, \DOMNode $rec, string $tag): ?string
+    {
+        $n = $xp->query('*[local-name()="controlfield"][@tag="'.$tag.'"]', $rec)->item(0);
+
+        return $n ? $n->textContent : null;
+    }
+
     /** @return array<string, mixed> */
     private static function fromMarc(\DOMXPath $xp, \DOMNode $rec, string $source): array
     {
         $authors = [];
-        foreach (['100', '700'] as $tag) {
+        foreach (['100', '110', '700', '710'] as $tag) {
             foreach (self::subs($xp, $rec, $tag, 'a') as $a) {
                 $authors[] = self::name($a);
             }
         }
+        // Algunos registros no traen punto de acceso: se recurre a la mención de responsabilidad (245 $c).
+        if (! array_filter($authors) && ($resp = self::subs($xp, $rec, '245', 'c')[0] ?? null)) {
+            $resp = preg_replace('/^\s*(por|by|de)\s+/iu', '', rtrim($resp, ' .;/'));
+            foreach (preg_split('/\s*(?:,|;|\sy\s|\se\s|\sand\s|&)\s*/iu', $resp) as $a) {
+                if (($a = trim($a)) !== '' && mb_strlen($a) < 80) {
+                    $authors[] = $a;
+                }
+            }
+        }
         $publisher = self::subs($xp, $rec, '264', 'b')[0] ?? self::subs($xp, $rec, '260', 'b')[0] ?? null;
         $date = self::subs($xp, $rec, '264', 'c')[0] ?? self::subs($xp, $rec, '260', 'c')[0] ?? null;
+        $f008 = (string) self::control($xp, $rec, '008');
+        if (! preg_match('/\b(1\d{3}|20\d{2})\b/', (string) $date) && preg_match('/^\d{6}[a-z](\d{4})/', $f008, $m)) {
+            $date = $m[1];
+        }
         $pages = self::subs($xp, $rec, '300', 'a')[0] ?? null;
-        $lang = self::subs($xp, $rec, '041', 'a')[0] ?? null;
+        $lang = self::subs($xp, $rec, '041', 'a')[0] ?? (strlen($f008) >= 38 ? trim(substr($f008, 35, 3)) : null);
         $isbn = self::subs($xp, $rec, '020', 'a')[0] ?? null;
         $subjects = [];
-        foreach (['650', '651'] as $tag) {
+        foreach (['600', '650', '651', '653'] as $tag) {
             foreach (self::subs($xp, $rec, $tag, 'a') as $a) {
                 $subjects[] = mb_substr(rtrim(trim($a), ' .,;:'), 0, 200);
             }
@@ -131,16 +151,21 @@ class BneSru
         // La clasificación Dewey suele venir con barras de segmentación: «863/.64».
         $dewey = self::subs($xp, $rec, '082', 'a')[0] ?? null;
         $udc = self::subs($xp, $rec, '080', 'a')[0] ?? null;
+        $oclc = collect(self::subs($xp, $rec, '035', 'a'))->first(fn ($v) => str_contains($v, 'OCoLC'));
+        $contents = implode("\n", self::subs($xp, $rec, '505', 'a'));
+        $url = collect(self::subs($xp, $rec, '856', 'u'))->first(fn ($u) => preg_match('#^https?://#i', $u));
 
         return [
             'title' => self::clean(self::subs($xp, $rec, '245', 'a')[0] ?? null),
             'subtitle' => self::clean(self::subs($xp, $rec, '245', 'b')[0] ?? null),
+            'original_title' => self::clean(self::subs($xp, $rec, '240', 'a')[0] ?? null),
             'authors' => array_values(array_unique(array_filter($authors))),
             'publisher' => self::clean($publisher),
             'published' => preg_match('/\b(1\d{3}|20\d{2})\b/', (string) $date, $m) ? $m[1] : null,
             'pages' => preg_match('/\b(\d{1,5})\b/', (string) $pages, $m) ? (int) $m[1] : null,
             'language' => $lang ? substr($lang, 0, 3) : null,
             'summary' => self::subs($xp, $rec, '520', 'a')[0] ?? null,
+            'contents' => $contents !== '' ? mb_substr($contents, 0, 10000) : null,
             'isbn' => $isbn ? Isbn::clean($isbn) : null,
             'cover_url' => null,
             'source' => $source,
@@ -153,6 +178,11 @@ class BneSru
             'illustrations' => self::clean(self::subs($xp, $rec, '300', 'b')[0] ?? null),
             'dimensions' => self::clean(self::subs($xp, $rec, '300', 'c')[0] ?? null),
             'series' => self::clean(self::subs($xp, $rec, '490', 'a')[0] ?? self::subs($xp, $rec, '830', 'a')[0] ?? null),
+            'legal_deposit' => self::clean(self::subs($xp, $rec, '017', 'a')[0] ?? null),
+            'oclc' => $oclc ? preg_replace('/\D+/', '', $oclc) ?: null : null,
+            'binding' => self::clean(self::subs($xp, $rec, '020', 'q')[0] ?? null),
+            'url' => $url,
+            'notes' => self::clean(mb_substr(self::subs($xp, $rec, '500', 'a')[0] ?? '', 0, 500)),
         ];
     }
 }

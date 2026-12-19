@@ -58,6 +58,11 @@
     <label for="contents">{{ __('catalog.contents') }}</label>
     <textarea id="contents" name="contents" rows="3" maxlength="10000">{{ old('contents', $work->contents) }}</textarea>
 
+    @if (! $withEdition && ($editEdition ?? false))
+        <h2 class="section-title">{{ $mag ? __('catalog.main_issue') : ($map ? __('catalog.main_sheet') : __('catalog.main_edition')) }}</h2>
+        @if (($editionCount ?? 0) > 1)<p class="muted">{{ __('catalog.main_edition_help') }}</p>@endif
+        @include('catalog._edition-fields', ['edition' => $edition, 'kind' => $work->kind])
+    @endif
     @if ($withEdition)
         <h2 class="section-title">{{ $mag ? __('catalog.first_issue') : ($map ? __('catalog.first_sheet') : __('catalog.first_edition')) }}</h2>
         <p class="muted">{{ $mag ? __('catalog.first_issue_help') : ($map ? __('catalog.first_sheet_help') : __('catalog.first_edition_help')) }}</p>

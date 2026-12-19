@@ -11,12 +11,12 @@ use Illuminate\Support\Str;
 /** Vista y descarga de registros MARC 21 (MARCXML e ISO 2709). */
 class MarcController extends CatalogController
 {
-    public function show(Library $library, Work $work)
+    public function show(\Illuminate\Http\Request $request, Library $library, Work $work)
     {
         $this->canView($library);
         $records = Marc::recordsFor($library, $work);
 
-        return view('catalog.marc', ['library' => $library, 'work' => $work, 'records' => $records]);
+        return view($request->boolean('parcial') ? 'catalog.marc-modal' : 'catalog.marc', ['library' => $library, 'work' => $work, 'records' => $records]);
     }
 
     public function work(Library $library, Work $work)

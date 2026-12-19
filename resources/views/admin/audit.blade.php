@@ -2,6 +2,7 @@
 @section('title', __('app.nav.audit'))
 @section('content')
 <x-page-header :title="__('app.nav.audit') . ($library ? ' · ' . $library->name : '')" />
+@if ($library)@include('libraries._tabs', ['library' => $library, 'active' => 'audit'])@endif
 @if (! $library)
 <form method="get" class="toolbar" role="search">
     <div class="search"><x-icon name="search" /><input type="search" name="action" value="{{ $action }}" placeholder="{{ __('app.audit.filter') }}" aria-label="{{ __('app.audit.filter') }}"></div>

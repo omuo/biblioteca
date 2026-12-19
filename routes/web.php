@@ -60,6 +60,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
         Route::post('/perfil/codigos', [TwoFactorController::class, 'regenerateCodes'])->name('2fa.codes');
 
         Route::get('/bibliotecas/{library}', [LibraryController::class, 'show'])->name('libraries.show');
+        Route::get('/bibliotecas/{library}/gestion', [LibraryController::class, 'manage'])->name('libraries.manage');
         Route::post('/bibliotecas/{library}/miembros', [LibraryController::class, 'addMember'])->name('libraries.members.add');
         Route::put('/bibliotecas/{library}/miembros/{user}', [LibraryController::class, 'updateMember'])->name('libraries.members.update');
         Route::delete('/bibliotecas/{library}/miembros/{user}', [LibraryController::class, 'removeMember'])->name('libraries.members.remove');

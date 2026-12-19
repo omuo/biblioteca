@@ -39,6 +39,64 @@ class IsbnLookup
     }
 
     /**
+     * Consulta todas las fuentes (no se detiene en la primera) para que el usuario compare y elija, al estilo Calibre.
+     *
+     * @return list<array<string, mixed>>  Una ficha por fuente que tenga resultado, con 'covers' => [url, ...]
+     */
+    public function findAll(string $isbn): array
+    {
+        $this->notes = [];
+        $out = [];
+        foreach (['BNE' => fn () => (new BneSru)->byIsbn($isbn), 'Google Books' => fn () => $this->googleBooks($isbn), 'Open Library' => fn () => $this->openLibrary($isbn)] as $name => $source) {
+            try {
+                $r = $source();
+                $this->notes[$name] ??= $r ? 'ok' : 'sin resultados';
+            } catch (\Throwable $e) {
+                $r = null;
+                $this->notes[$name] = 'no se pudo consultar ('.class_basename($e).')';
+            }
+            if ($r && filled($r['title'] ?? null)) {
+                $r['covers'] = array_values(array_unique(array_filter(array_merge((array) ($r['covers'] ?? []), [$r['cover_url'] ?? null]))));
+                $out[] = $r;
+            }
+        }
+
+        return $out;
+    }
+
+    /** Campos que se pueden fusionar entre fuentes. */
+    public const FIELDS = ['title', 'subtitle', 'original_title', 'authors', 'publisher', 'place', 'published', 'edition_number', 'pages', 'language', 'series', 'genre', 'dewey', 'udc', 'subjects', 'summary', 'contents', 'illustrations', 'dimensions', 'weight_g', 'binding', 'oclc', 'lccn', 'legal_deposit', 'url', 'notes'];
+
+    /**
+     * Ficha propuesta: para cada campo, el primer valor no vacío por orden de fuentes (BNE, Google, Open Library).
+     *
+     * @param  list<array<string, mixed>>  $candidates
+     * @return array<string, mixed>
+     */
+    public static function merge(array $candidates): array
+    {
+        $m = [];
+        foreach (self::FIELDS as $f) {
+            foreach ($candidates as $c) {
+                $v = $c[$f] ?? null;
+                if (is_array($v) ? count($v) > 0 : filled($v)) {
+                    $m[$f] = $v;
+                    break;
+                }
+            }
+        }
+        // Los textos más largos suelen ser la mejor sinopsis.
+        $summaries = array_filter(array_column($candidates, 'summary'));
+        if ($summaries) {
+            usort($summaries, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+            $m['summary'] = $summaries[0];
+        }
+        $m['cover_url'] = collect($candidates)->pluck('covers')->flatten()->filter()->first();
+
+        return $m;
+    }
+
+    /**
      * Búsqueda por título y/o autor (para obras sin ISBN). Devuelve sugerencias de BNE y Google Books;
      * una fuente caída se anota en $notes y no impide ver las demás.
      *
@@ -131,12 +189,18 @@ class IsbnLookup
         }
         $cover = $v['imageLinks']['thumbnail'] ?? $v['imageLinks']['smallThumbnail'] ?? null;
 
+        $cover = $cover ? str_replace('http://', 'https://', $cover) : null;
+        $subjects = collect($v['categories'] ?? [])->flatMap(fn ($c) => preg_split('/\s*\/\s*/', $c))->map(fn ($t) => trim($t))->filter()->unique()->values()->all();
+
         return [
             'title' => $v['title'] ?? null, 'subtitle' => $v['subtitle'] ?? null,
             'authors' => array_values($v['authors'] ?? []), 'publisher' => $v['publisher'] ?? null,
             'published' => isset($v['publishedDate']) ? substr($v['publishedDate'], 0, 10) : null,
-            'pages' => $v['pageCount'] ?? null, 'language' => $v['language'] ?? null, 'summary' => $v['description'] ?? null,
-            'cover_url' => $cover ? str_replace('http://', 'https://', $cover) : null, 'source' => 'Google Books',
+            'pages' => $v['pageCount'] ?? null, 'language' => $v['language'] ?? null,
+            'summary' => isset($v['description']) ? trim(html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '</p>'], "\n", $v['description'])))) : null,
+            'subjects' => $subjects, 'url' => $v['infoLink'] ?? null,
+            'covers' => $cover ? [$cover, preg_replace('/zoom=\d/', 'zoom=0', $cover)] : [],
+            'cover_url' => $cover, 'source' => 'Google Books',
         ];
     }
 
@@ -151,11 +215,21 @@ class IsbnLookup
             return $this->openLibraryEdition($isbn);
         }
 
+        $w = isset($v['weight']) && preg_match('/([\d.,]+)\s*(g|gram|kg|oz|ounce|pound|lb)/i', $v['weight'], $m)
+            ? (int) round((float) str_replace(',', '.', $m[1]) * ['g' => 1, 'gram' => 1, 'kg' => 1000, 'oz' => 28.35, 'ounce' => 28.35, 'pound' => 453.6, 'lb' => 453.6][strtolower($m[2])]) : null;
+        $large = $v['cover']['large'] ?? $v['cover']['medium'] ?? null;
+
         return [
             'title' => $v['title'] ?? null, 'subtitle' => $v['subtitle'] ?? null,
             'authors' => collect($v['authors'] ?? [])->pluck('name')->filter()->values()->all(),
             'publisher' => $v['publishers'][0]['name'] ?? null, 'published' => $v['publish_date'] ?? null,
+            'place' => $v['publish_places'][0]['name'] ?? null,
             'pages' => $v['number_of_pages'] ?? null, 'language' => null, 'summary' => null,
+            'subjects' => collect($v['subjects'] ?? [])->pluck('name')->filter()->take(15)->values()->all(),
+            'dewey' => $v['classifications']['dewey_decimal_class'][0] ?? null,
+            'oclc' => $v['identifiers']['oclc'][0] ?? null, 'lccn' => $v['identifiers']['lccn'][0] ?? null,
+            'weight_g' => $w, 'url' => $v['url'] ?? null,
+            'covers' => array_values(array_filter([$large, $v['cover']['medium'] ?? null])),
             'cover_url' => $v['cover']['medium'] ?? null, 'source' => 'Open Library',
         ];
     }

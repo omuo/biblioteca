@@ -12,20 +12,52 @@
         @if ($r['status'] === 'found' || $r['status'] === 'notfound')
             <input type="hidden" name="rows[{{ $i }}][isbn]" value="{{ $r['isbn'] }}">
             <input type="hidden" name="rows[{{ $i }}][status]" value="{{ $r['status'] }}">
+            <input type="hidden" name="rows[{{ $i }}][source]" value="{{ $r['source'] ?? '' }}">
             <label class="check"><input type="checkbox" name="rows[{{ $i }}][include]" value="1" checked>
                 <strong>{{ $r['isbn'] !== '' ? 'ISBN '.$r['isbn'] : __('catalog.no_isbn') }}</strong>
                 @if ($r['status'] === 'found')<span class="badge ok">{{ __('catalog.found_in', ['source' => $r['source']]) }}</span>@else<span class="badge warn">{{ __('catalog.not_found') }}</span>@endif
             </label>
             @if ($r['status'] === 'found')
-                @foreach (['subtitle', 'summary', 'language', 'pages', 'cover_url', 'source', 'series', 'genre', 'place', 'edition_number', 'illustrations', 'dimensions'] as $f)<input type="hidden" name="rows[{{ $i }}][{{ $f }}]" value="{{ $r[$f] ?? '' }}">@endforeach
-                <div class="form-grid">
-                    <div class="full"><label>{{ __('catalog.work_title') }}<input type="text" name="rows[{{ $i }}][title]" value="{{ $r['title'] }}" maxlength="255"></label></div>
-                    <div><label>{{ __('catalog.authors_comma') }}<input type="text" name="rows[{{ $i }}][authors]" value="{{ $r['authors'] }}"></label></div>
-                    <div><label>{{ __('catalog.publisher') }}<input type="text" name="rows[{{ $i }}][publisher]" value="{{ $r['publisher'] ?? '' }}"></label></div>
-                    <div><label>{{ __('catalog.dewey') }}<input type="text" name="rows[{{ $i }}][dewey]" value="{{ $r['dewey'] ?? '' }}" maxlength="40"></label></div>
-                    <div><label>{{ __('catalog.udc') }}<input type="text" name="rows[{{ $i }}][udc]" value="{{ $r['udc'] ?? '' }}" maxlength="60"></label></div>
-                    <div class="full"><label>{{ __('catalog.subjects') }}<input type="text" name="rows[{{ $i }}][subjects]" value="{{ $r['subjects'] ?? '' }}"></label></div>
-                    <div><label>{{ __('catalog.published') }}<input type="text" name="rows[{{ $i }}][published]" value="{{ $r['published'] ?? '' }}" maxlength="20"></label></div>
+                @php
+                    $cands = $r['candidates'] ?? [];
+                    $fields = [
+                        'title' => ['catalog.work_title', 'full'], 'subtitle' => ['catalog.subtitle', ''], 'original_title' => ['catalog.original_title', ''],
+                        'authors' => ['catalog.authors_comma', ''], 'series' => ['catalog.series', ''],
+                        'publisher' => ['catalog.publisher', ''], 'place' => ['catalog.place', ''], 'published' => ['catalog.published', ''],
+                        'edition_number' => ['catalog.edition_number', ''], 'pages' => ['catalog.pages', ''], 'language' => ['catalog.language', ''],
+                        'genre' => ['catalog.genre', ''], 'dewey' => ['catalog.dewey', ''], 'udc' => ['catalog.udc', ''],
+                        'subjects' => ['catalog.subjects', 'full'], 'binding' => ['catalog.binding', ''], 'dimensions' => ['catalog.dimensions', ''],
+                        'illustrations' => ['catalog.illustrations', ''], 'weight_g' => ['catalog.weight', ''], 'oclc' => ['OCLC', ''],
+                        'lccn' => ['LCCN', ''], 'legal_deposit' => ['catalog.legal_deposit', ''], 'url' => ['catalog.url', 'full'],
+                    ];
+                @endphp
+                <div class="lookup" data-candidates='@json($cands)'>
+                    <div class="lookup-sources">
+                        <span class="muted">{{ __('catalog.lookup_sources') }}</span>
+                        @foreach ($r['notes_src'] ?? [] as $src => $n)<span class="badge {{ $n === 'ok' ? 'ok' : 'off' }}" title="{{ $n }}">{{ $src }}: {{ $n === 'ok' ? '✓' : '—' }}</span>@endforeach
+                        @if (count($cands) > 1)
+                            <span class="muted">· {{ __('catalog.use_all_from') }}</span>
+                            @foreach ($cands as $ci => $c)<button type="button" class="chip" data-use-source="{{ $ci }}">{{ $c['source'] }}</button>@endforeach
+                        @endif
+                    </div>
+                    <div class="lookup-body">
+                        <div class="lookup-cover">
+                            <strong>{{ __('catalog.cover') }}</strong>
+                            <div class="cover-gallery">
+                                @foreach ($r['covers'] ?? [] as $ci => $url)
+                                <label class="cover-opt"><input type="radio" name="rows[{{ $i }}][cover_url]" value="{{ $url }}" @checked($url === ($r['cover_url'] ?? null))><img src="{{ $url }}" alt="" loading="lazy" referrerpolicy="no-referrer"></label>
+                                @endforeach
+                                <label class="cover-opt none"><input type="radio" name="rows[{{ $i }}][cover_url]" value="" @checked(empty($r['cover_url']))><span>{{ __('catalog.no_cover') }}</span></label>
+                            </div>
+                        </div>
+                        <div class="form-grid lookup-fields">
+                            @foreach ($fields as $f => [$label, $cls])
+                            <div class="{{ $cls }}"><label>{{ str_contains($label, '.') ? __($label) : $label }}<input type="text" data-field="{{ $f }}" name="rows[{{ $i }}][{{ $f }}]" value="{{ $r[$f] ?? '' }}"></label><div class="alts" data-alts="{{ $f }}"></div></div>
+                            @endforeach
+                            <div class="full"><label>{{ __('catalog.summary') }}<textarea data-field="summary" name="rows[{{ $i }}][summary]" rows="4">{{ $r['summary'] ?? '' }}</textarea></label><div class="alts" data-alts="summary"></div></div>
+                            <div class="full"><label>{{ __('catalog.contents') }}<textarea data-field="contents" name="rows[{{ $i }}][contents]" rows="2">{{ $r['contents'] ?? '' }}</textarea></label></div>
+                        </div>
+                    </div>
                 </div>
             @else
                 <p class="muted">{{ __('catalog.not_found_help') }}</p>
@@ -45,4 +77,5 @@
         <div class="form-actions"><button type="submit">{{ __('catalog.confirm_import') }}</button><a class="btn secondary" href="{{ route('import', $library) }}">{{ __('catalog.cancel') }}</a></div>
     </div>
 </form>
+<script src="{{ asset('js/lookup.js') }}?v=1" defer></script>
 @endsection
