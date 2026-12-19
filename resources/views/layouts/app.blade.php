@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light">
 <title>@yield('title') · {{ config('app.name') }}</title>
 <link rel="icon" href="{{ asset('favicon.ico') }}">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=6">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=7">
 </head>
 <body>
 @php
