@@ -134,8 +134,21 @@
     @forelse ($e->copies as $c)
         <div class="list-row">
             <div>
+                @if ($c->isDigital())
+                    <strong>{{ __('catalog.digital.badge') }}@if($c->file_format) · {{ strtoupper($c->file_format) }}@endif</strong>
+                    <span class="badge accent">{{ __('catalog.digital.sources.'.$c->digital_source) }}</span>
+                    @if ($c->file_size)<span class="badge">{{ number_format($c->file_size / 1048576, 1, ',', '.') }} MB</span>@endif
+                    <div>
+                        @if ($link = $c->digitalLink($library->id))
+                            <a href="{{ $link }}" @if($c->digital_source !== 'upload') target="_blank" rel="noopener noreferrer" @endif>{{ $c->digital_source === 'upload' ? ($c->file_name ?: __('catalog.digital.download')) : ($c->digital_source === 'paperless' ? __('catalog.digital.open_paperless', ['id' => $c->digital_location]) : $c->digital_location) }}</a>
+                        @else
+                            <code>{{ $c->digital_location }}</code>@if($c->digital_source === 'paperless') <span class="muted">({{ __('catalog.digital.no_paperless_url') }})</span>@endif
+                        @endif
+                    </div>
+                @else
                 <strong>{{ $c->location_id ? ($locations[$c->location_id] ?? '—') : __('catalog.no_location') }}</strong>
                 <span class="badge">{{ __('catalog.conditions.'.$c->condition) }}</span>
+                @endif
                 @if ($c->signature)<span class="badge ok" title="{{ __('catalog.signature') }}">{{ $c->signature }}</span>@endif
                 @if ($c->acquired_on || $c->acquired_from)<div class="muted">{{ __('catalog.acquired') }}: {{ $c->acquired_on?->format('d/m/Y') }} {{ $c->acquired_from }}</div>@endif
                 @if ($c->signature || $c->inventory_number || $c->barcode)<div class="muted">{{ collect([$c->signature ? __('catalog.signature').': '.$c->signature : null, $c->inventory_number ? __('catalog.inventory_number').': '.$c->inventory_number : null, $c->barcode ? __('catalog.barcode').': '.$c->barcode : null])->filter()->implode(' · ') }}</div>@endif
@@ -158,7 +171,7 @@
                 </details>
             @endif
             <details class="copy-edit"><summary class="btn small secondary">{{ __('app.edit') }}</summary>
-                <form method="post" action="{{ route('copies.update', [$library, $c]) }}">@csrf @method('PUT') @include('catalog._copy-fields', ['copy' => $c])<div class="form-actions"><button type="submit">{{ __('app.save') }}</button></div></form>
+                <form method="post" enctype="multipart/form-data" action="{{ route('copies.update', [$library, $c]) }}">@csrf @method('PUT') @include('catalog._copy-fields', ['copy' => $c])<div class="form-actions"><button type="submit">{{ __('app.save') }}</button></div></form>
                 <form method="post" action="{{ route('copies.destroy', [$library, $c]) }}">@csrf @method('DELETE')<button class="small outline-danger" type="submit">{{ __('app.delete') }}</button></form>
             </details>
             </div>
@@ -169,7 +182,7 @@
     @endforelse
     @if ($canEdit)
         <details class="copy-edit"><summary class="btn small">{{ __('catalog.add_copy') }}</summary>
-            <form method="post" action="{{ route('copies.store', [$library, $e]) }}">@csrf @include('catalog._copy-fields', ['copy' => new \App\Models\Copy(['condition' => 'good'])])<div class="form-actions"><button type="submit">{{ __('catalog.add_copy') }}</button></div></form>
+            <form method="post" enctype="multipart/form-data" action="{{ route('copies.store', [$library, $e]) }}">@csrf @include('catalog._copy-fields', ['copy' => new \App\Models\Copy(['condition' => 'good'])])<div class="form-actions"><button type="submit">{{ __('catalog.add_copy') }}</button></div></form>
         </details>
     @endif
 </div>

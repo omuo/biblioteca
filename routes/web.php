@@ -95,6 +95,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
 
             Route::post('ediciones/{edition}/ejemplares', [CopyController::class, 'store'])->name('copies.store');
             Route::put('ejemplares/{copy}', [CopyController::class, 'update'])->name('copies.update');
+            Route::get('ejemplares/{copy}/archivo', [CopyController::class, 'file'])->name('copies.file');
             Route::delete('ejemplares/{copy}', [CopyController::class, 'destroy'])->name('copies.destroy');
 
             Route::get('prestamos', [LoanController::class, 'index'])->name('loans.index');
