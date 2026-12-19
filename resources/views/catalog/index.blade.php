@@ -12,6 +12,7 @@
                 @if ($canEdit)<a href="{{ route('works.create', [$library, 'tipo' => 'magazine']) }}">{{ __('catalog.add_magazine') }}</a><a href="{{ route('works.create', [$library, 'tipo' => 'map']) }}">{{ __('catalog.add_map') }}</a><a href="{{ route('import', $library) }}">{{ __('catalog.import_link') }}</a>@endif
                 <a href="{{ route('organize', $library) }}">{{ __('catalog.organize') }}</a>
                 @if ($canEdit)<a href="{{ route('catalog.trash', $library) }}">{{ __('app.nav.trash') }}</a>@endif
+                <a href="{{ route('labels', $library) }}">{{ __('catalog.print_labels') }}</a>
                 <a href="{{ route('export', $library) }}">{{ __('catalog.export_link') }}</a>
             </div>
         </details>

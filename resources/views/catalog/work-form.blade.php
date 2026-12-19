@@ -49,6 +49,12 @@
         <div><x-field name="udc" :label="__('catalog.udc')" :value="$work->udc" :hint="__('catalog.udc_hint')" maxlength="60" /></div>
     </div>
     <x-field name="subjects" :label="__('catalog.subjects')" :value="$subjectsText" :hint="__('catalog.subjects_hint')" maxlength="2000" />
+    <div class="unesco" data-search="{{ route('subjects.unesco', $library) }}" data-add="{{ route('subjects.unesco.add', $library) }}" data-token="{{ csrf_token() }}" data-target="subjects" data-error="{{ __('catalog.unesco_error') }}">
+        <label>{{ __('catalog.unesco_search') }}<input type="search" autocomplete="off" maxlength="100" placeholder="{{ __('catalog.unesco_placeholder') }}" data-unesco-input></label>
+        <p class="muted">{{ __('catalog.unesco_help') }}</p>
+        <div class="chips" data-unesco-results></div>
+    </div>
+    <script src="{{ asset('js/unesco.js') }}?v=1" defer></script>
     <x-field name="tags" :label="__('catalog.tags')" :value="$tagsText" :hint="__('catalog.tags_hint')" />
     <label for="summary">{{ __('catalog.summary') }}</label>
     <textarea id="summary" name="summary" rows="4" maxlength="10000">{{ old('summary', $work->summary) }}</textarea>

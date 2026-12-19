@@ -6,6 +6,7 @@ use App\Models\Copy;
 use App\Models\Edition;
 use App\Models\Library;
 use App\Support\Audit;
+use App\Support\Signature;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -60,6 +61,7 @@ class CopyController extends CatalogController
         $copy = new Copy(self::clean($request->validate(self::copyRules($library))));
         $copy->library_id = $library->id;
         $copy->edition_id = $edition->id;
+        $copy->signature ??= Signature::forWork($edition->work) ?: null;
         $copy->save();
         Audit::log('copy.created', $copy, ['edition' => $edition->id], $library->id);
 
@@ -70,7 +72,9 @@ class CopyController extends CatalogController
     {
         $this->canEdit($library);
         self::commaPrice($request);
-        $copy->fill(self::clean($request->validate(self::copyRules($library))))->save();
+        $copy->fill(self::clean($request->validate(self::copyRules($library))));
+        $copy->signature ??= Signature::forWork($copy->edition->work) ?: null;
+        $copy->save();
         Audit::log('copy.updated', $copy, [], $library->id);
 
         return redirect()->route('works.show', [$library, $copy->edition->work_id])->with('status', __('app.saved'));

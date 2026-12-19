@@ -19,6 +19,7 @@
             <h1>{{ $work->title }}</h1>
             <div class="actions">
                 <a class="btn secondary" href="{{ route('works.marc', [$library, $work]) }}" data-modal>MARC</a>
+                <a class="btn secondary" href="{{ route('labels', [$library, 'obra' => $work->id]) }}">{{ __('catalog.print_labels') }}</a>
                 @if ($canEdit)
                     <a class="btn" href="{{ route('works.edit', [$library, $work]) }}">{{ __('app.edit') }}</a>
                     <form method="post" action="{{ route('works.destroy', [$library, $work]) }}" class="inline">@csrf @method('DELETE')<button class="outline-danger" type="submit">{{ __('app.delete') }}</button></form>

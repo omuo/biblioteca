@@ -10,6 +10,8 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\LabelController;
+use App\Http\Controllers\UnescoController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MarcController;
 use App\Http\Controllers\OrganizeController;
@@ -104,6 +106,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::put('catalogo/{work}/lectura', [ReadingController::class, 'save'])->name('readings.save');
             Route::delete('catalogo/{work}/lectura', [ReadingController::class, 'destroy'])->name('readings.destroy');
 
+            Route::get('etiquetas', [LabelController::class, 'index'])->name('labels');
             Route::get('exportar/marc.{format}', [MarcController::class, 'library'])->whereIn('format', ['xml', 'mrc'])->name('export.marc');
             Route::get('exportar', [ExportController::class, 'show'])->name('export');
             Route::post('exportar', [ExportController::class, 'download'])->name('export.download');
@@ -112,6 +115,8 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::post('ubicaciones', [OrganizeController::class, 'storeLocation'])->name('locations.store');
             Route::put('ubicaciones/{location}', [OrganizeController::class, 'updateLocation'])->name('locations.update');
             Route::delete('ubicaciones/{location}', [OrganizeController::class, 'destroyLocation'])->name('locations.destroy');
+            Route::get('materias/unesco', [UnescoController::class, 'search'])->name('subjects.unesco');
+            Route::post('materias/unesco', [UnescoController::class, 'add'])->name('subjects.unesco.add');
             Route::post('materias', [OrganizeController::class, 'storeSubject'])->name('subjects.store');
             Route::post('materias/importar', [OrganizeController::class, 'importSubjects'])->name('subjects.import');
             Route::put('materias/{subject}', [OrganizeController::class, 'updateSubject'])->name('subjects.update');
