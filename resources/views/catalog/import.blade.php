@@ -29,5 +29,5 @@
     @error('marc')<div class="error">{{ $message }}</div>@enderror
     <div class="form-actions"><button type="submit">{{ __('catalog.marc_import_button') }}</button></div>
 </form>
-<script src="{{ asset('js/scan.js') }}?v=1" defer></script>
+<script src="{{ asset('js/scan.js') }}?v={{ @filemtime(public_path('js/scan.js')) }}" defer></script>
 @endsection

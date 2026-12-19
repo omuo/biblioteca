@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light">
 <title>@yield('title') · {{ config('app.name') }}</title>
 <link rel="icon" href="{{ asset('favicon.ico') }}">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=7">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}">
 </head>
 <body>
 @php
@@ -56,8 +56,8 @@
     @yield('content')
 </main>
 <dialog id="modal" class="modal" aria-label="{{ __('ui.details') }}"><div id="modal-body"></div></dialog>
-<script src="{{ asset('js/modal.js') }}?v=1" defer></script>
-<script src="{{ asset('js/copy-form.js') }}?v=1" defer></script>
+<script src="{{ asset('js/modal.js') }}?v={{ @filemtime(public_path('js/modal.js')) }}" defer></script>
+<script src="{{ asset('js/copy-form.js') }}?v={{ @filemtime(public_path('js/copy-form.js')) }}" defer></script>
 </div>
 </body>
 </html>

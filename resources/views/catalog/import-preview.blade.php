@@ -81,6 +81,6 @@
         <div class="form-actions"><button type="submit">{{ __('catalog.confirm_import') }}</button><a class="btn secondary" href="{{ route('import', $library) }}">{{ __('catalog.cancel') }}</a></div>
     </div>
 </form>
-<script src="{{ asset('js/lookup.js') }}?v=2" defer></script>
-<script src="{{ asset('js/unesco.js') }}?v=2" defer></script>
+<script src="{{ asset('js/lookup.js') }}?v={{ @filemtime(public_path('js/lookup.js')) }}" defer></script>
+<script src="{{ asset('js/unesco.js') }}?v={{ @filemtime(public_path('js/unesco.js')) }}" defer></script>
 @endsection

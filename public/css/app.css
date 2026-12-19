@@ -406,3 +406,14 @@ pre.marc{white-space:pre-wrap;overflow-x:auto;font-size:.85rem;margin:0}
 .cat-table .t-title{font-weight:600;min-width:14rem}
 .cat-table .t-title a{color:var(--fg);text-decoration:none}.cat-table .t-title a:hover{color:var(--accent)}
 @media (max-width:40rem){.row-item{grid-template-columns:2.6rem minmax(0,1fr)}.row-meta,.row-badges{display:none}}
+
+/* Barra de vistas: compacta y a prueba de estilos globales */
+.view-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem}
+.view-bar>*{margin:0}
+.view-bar .seg{display:inline-flex;flex:none}
+.view-bar .seg a{display:inline-block;white-space:nowrap}
+.view-bar label{display:inline-flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;font-weight:500;white-space:nowrap}
+.view-bar select{width:auto;min-width:0;min-height:2.2rem;padding:.25rem 2rem .25rem .6rem}
+.view-bar .cols-menu{margin-left:auto}
+.row-item svg,.no-cover svg{max-width:100%;max-height:100%}
+.row-item .no-cover svg{width:1.1rem;height:1.1rem}
