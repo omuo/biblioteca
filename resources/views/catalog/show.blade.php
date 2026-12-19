@@ -43,16 +43,15 @@
             @foreach ($work->subjects as $sj)<a class="badge" href="{{ route('works.index', [$library, 'subject' => $sj->id]) }}">{{ $sj->name }}</a>@endforeach
             @foreach ($work->tags as $t)<span class="badge off">#{{ $t->name }}</span>@endforeach
         </p>
-        @if ($main)
+
         <dl class="quick">
-            @if ($main->publisher)<div><dt>{{ __('catalog.publisher') }}</dt><dd>{{ $main->publisher }}</dd></div>@endif
-            @if ($main->published)<div><dt>{{ __('catalog.published') }}</dt><dd>{{ $main->published }}</dd></div>@endif
-            @if ($main->pages)<div><dt>{{ __('catalog.pages') }}</dt><dd>{{ $main->pages }}</dd></div>@endif
-            @if ($work->language)<div><dt>{{ __('catalog.language') }}</dt><dd>{{ \App\Support\Languages::name($work->language) }}</dd></div>@endif
-            @if ($main->isbn)<div><dt>ISBN</dt><dd>{{ $main->isbn }}</dd></div>@endif
+            <div><dt>{{ __('catalog.publisher') }}</dt><dd title="{{ $main?->publisher }}">{!! $main?->publisher ? e($main?->publisher) : $dash !!}</dd></div>
+            <div><dt>{{ __('catalog.published') }}</dt><dd>{!! $main?->published ? e($main?->published) : $dash !!}</dd></div>
+            <div><dt>{{ __('catalog.pages') }}</dt><dd>{!! $main?->pages ? e($main?->pages) : $dash !!}</dd></div>
+            <div><dt>{{ __('catalog.language') }}</dt><dd>{!! $work->language ? e(\App\Support\Languages::name($work->language)) : $dash !!}</dd></div>
+            <div><dt>ISBN</dt><dd>{!! $main?->isbn ? e($main?->isbn) : $dash !!}</dd></div>
             <div><dt>{{ __('catalog.copies') }}</dt><dd>{{ $work->editions->sum(fn ($e) => $e->copies->count()) }}</dd></div>
         </dl>
-        @endif
     </div>
 </div>
 

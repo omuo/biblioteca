@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+
 use App\Enums\ContributorRole;
 use App\Models\Copy;
 use App\Models\Edition;
@@ -11,8 +12,10 @@ use App\Models\Reading;
 use App\Models\Subject;
 use App\Models\Work;
 use App\Support\Audit;
+use App\Support\CatalogColumns;
 use App\Support\Signature;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -66,9 +69,38 @@ class WorkController extends CatalogController
             $works->whereHas('contributions', fn ($c) => $c->where('person_id', $pid));
         }
 
+        // Preferencias de vista: la URL manda y se recuerdan en una cookie para la próxima vez.
+        $saved = json_decode((string) $request->cookie('cat_prefs'), true);
+        $saved = is_array($saved) ? $saved : [];
+        $view = $request->query('vista', $saved['vista'] ?? 'portadas');
+        $view = in_array($view, CatalogColumns::VIEWS, true) ? $view : 'portadas';
+        $sort = $request->query('orden', $saved['orden'] ?? 'titulo');
+        $sort = in_array($sort, CatalogColumns::SORTS, true) ? $sort : 'titulo';
+        $perPage = (int) $request->query('por_pagina', $saved['por_pagina'] ?? 24);
+        $perPage = in_array($perPage, [24, 48, 100], true) ? $perPage : 24;
+        $cols = $request->has('cols') ? (array) $request->query('cols') : ($saved['cols'] ?? CatalogColumns::DEFAULT);
+        $cols = array_values(array_intersect(array_keys(CatalogColumns::ALL), array_map('strval', $cols)));
+        if ($request->hasAny(['vista', 'orden', 'por_pagina', 'cols']) || $request->has('guardar_vista')) {
+            Cookie::queue('cat_prefs', json_encode(['vista' => $view, 'orden' => $sort, 'por_pagina' => $perPage, 'cols' => $cols]), 60 * 24 * 365);
+        }
+
+        match ($sort) {
+            'recientes' => $works->orderByDesc('works.id'),
+            'autor' => $works->orderByRaw('(select min(p.name) from contributions c join people p on p.id = c.person_id where c.work_id = works.id) is null')
+                ->orderByRaw('(select min(p.name) from contributions c join people p on p.id = c.person_id where c.work_id = works.id)')->orderBy('title'),
+            'anio' => $works->orderByRaw('(select min(e.published) from editions e where e.work_id = works.id and e.deleted_at is null) is null')
+                ->orderByRaw('(select min(e.published) from editions e where e.work_id = works.id and e.deleted_at is null)')->orderBy('title'),
+            default => $works->orderBy('title'),
+        };
+
+        if ($view === 'tabla') {
+            $works->with(['categories', 'subjects', 'tags', 'editions.copies.location']);
+        }
+
         return view('catalog.index', [
             'library' => $library,
-            'works' => $works->orderBy('title')->paginate(24)->withQueryString(),
+            'view' => $view, 'sort' => $sort, 'perPage' => $perPage, 'cols' => $cols,
+            'works' => $works->paginate($perPage)->withQueryString(),
             'q' => $q,
             'kind' => $kind,
             'categories' => $library->categories()->orderBy('name')->get(),

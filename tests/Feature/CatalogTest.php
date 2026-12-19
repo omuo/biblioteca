@@ -156,4 +156,27 @@ class CatalogTest extends TestCase
         $this->assertSame(2, Location::count());
         $this->get("/bibliotecas/{$lib->id}/organizar")->assertOk();
     }
+
+    public function test_catalog_views_sorting_and_columns(): void
+    {
+        $library = Library::create(['name' => 'Casa']);
+        $this->member($library, 'editor');
+        $w = $library->works()->create(['title' => 'Zeta', 'language' => 'es']);
+        $e = new Edition(['publisher' => 'Alfa', 'published' => '1999', 'isbn' => '9780306406157']);
+        $e->library_id = $library->id;
+        $e->work_id = $w->id;
+        $e->save();
+        $library->works()->create(['title' => 'Alfa libro']);
+
+        foreach (['portadas', 'lista', 'tabla'] as $v) {
+            $this->get(route('works.index', [$library, 'vista' => $v, 'orden' => 'autor']))->assertOk()->assertSee('Zeta');
+        }
+        $this->get(route('works.index', [$library, 'vista' => 'tabla', 'cols' => ['publisher', 'isbn', 'bogus']]))
+            ->assertOk()->assertSee('Alfa')->assertSee('9780306406157')->assertDontSee('<th>bogus', false);
+        $this->get(route('works.index', [$library, 'orden' => 'anio']))->assertOk();
+        $this->get(route('works.index', [$library, 'orden' => 'recientes']))->assertOk();
+        // La preferencia queda recordada en la cookie
+        $this->get(route('works.index', [$library]))->assertOk();
+        $this->get(route('works.show', [$library, $w]))->assertOk()->assertSee('quick');
+    }
 }

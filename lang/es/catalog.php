@@ -168,4 +168,8 @@ return [
         'download' => 'Descargar', 'open_paperless' => 'Abrir en Paperless (documento :id)', 'no_paperless_url' => 'indica la dirección de Paperless en Ajustes para enlazarlo',
         'err_url' => 'Escribe un enlace que empiece por http:// o https://.', 'err_paperless' => 'El ID de Paperless es un número (aparece en la dirección del documento).', 'err_path' => 'Indica la ruta del archivo.', 'err_upload' => 'Sube el archivo.',
     ],
+
+    'view' => ['label' => 'Vista del catálogo', 'portadas' => 'Portadas', 'lista' => 'Lista', 'tabla' => 'Tabla', 'sort' => 'Ordenar por', 'per_page' => 'Por página', 'columns' => 'Columnas', 'apply' => 'Aplicar',
+        'sorts' => ['titulo' => 'Título', 'autor' => 'Autor', 'anio' => 'Año de publicación', 'recientes' => 'Añadidos recientemente']],
+    'cols' => ['kind' => 'Tipo', 'author' => 'Autor', 'publisher' => 'Editorial', 'published' => 'Fecha de publicación', 'isbn' => 'ISBN', 'language' => 'Idioma', 'pages' => 'Páginas', 'series' => 'Serie', 'dewey' => 'CDD', 'udc' => 'CDU', 'genre' => 'Género', 'categories' => 'Categorías', 'subjects' => 'Materias', 'tags' => 'Etiquetas', 'signature' => 'Signatura', 'location' => 'Ubicación', 'copies' => 'Ejemplares', 'first_published' => 'Año 1.ª publicación', 'country' => 'País'],
 ];
