@@ -360,3 +360,4 @@ pre.marc{white-space:pre-wrap;overflow-x:auto;font-size:.85rem;margin:0}
 .edition-body{flex:1;min-width:0}
 .sheet-kv{grid-template-columns:minmax(8rem,max-content) 1fr}
 @media (max-width:40rem){.book-hero{grid-template-columns:1fr}.hero-cover{max-width:9rem}}
+.tabs a svg{width:1.1rem;height:1.1rem;flex:none}

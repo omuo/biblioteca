@@ -56,9 +56,22 @@ class IsbnLookup
                 $this->notes[$name] = 'no se pudo consultar ('.class_basename($e).')';
             }
             if ($r && filled($r['title'] ?? null)) {
+                foreach (['pages', 'weight_g'] as $n) {
+                    if (isset($r[$n]) && (int) $r[$n] <= 0) {
+                        $r[$n] = null; // las fuentes devuelven 0 cuando no lo saben
+                    }
+                }
+                if (! empty($r['url'])) {
+                    $r['url'] = preg_replace('/^http:/', 'https:', $r['url']);
+                }
                 $r['covers'] = array_values(array_unique(array_filter(array_merge((array) ($r['covers'] ?? []), [$r['cover_url'] ?? null]))));
                 $out[] = $r;
             }
+        }
+
+        // Portada de Open Library por ISBN aunque su ficha no exista; si no hay imagen devuelve 404 y la galería la descarta.
+        if ($out) {
+            $out[array_key_last($out)]['covers'][] = 'https://covers.openlibrary.org/b/isbn/'.$isbn.'-L.jpg?default=false';
         }
 
         return $out;
