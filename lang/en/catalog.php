@@ -160,6 +160,14 @@ return [
     'main_issue' => 'Issue (publication data and cover)',
     'main_sheet' => 'Sheet (publication data and cover)',
     'main_edition_help' => 'This form edits the first edition. Other editions are edited from their own card on the record page.',
+    'digital' => [
+        'badge' => 'Digital', 'medium' => 'Copy type', 'physical' => 'Physical', 'digital' => 'Digital (electronic file)',
+        'source' => 'Where it is', 'sources' => ['path' => 'Path (disk, NAS, folder)', 'url' => 'Web link', 'paperless' => 'Paperless-ngx', 'upload' => 'File uploaded to the library'],
+        'format' => 'File format', 'location' => 'Path, link or ID', 'location_hint' => 'e.g. \\NAS\books\manual.pdf, https://… or the Paperless document ID',
+        'file' => 'File', 'file_hint' => 'Up to 50 MB (your hosting may limit it further). Stored privately; only members can download it.', 'file_current' => 'Current: :name.', 'remove_file' => 'Remove the uploaded file',
+        'download' => 'Download', 'open_paperless' => 'Open in Paperless (document :id)', 'no_paperless_url' => 'set the Paperless address in Settings to link it',
+        'err_url' => 'Enter a link starting with http:// or https://.', 'err_paperless' => 'The Paperless ID is a number (it appears in the document address).', 'err_path' => 'Enter the file path.', 'err_upload' => 'Upload the file.',
+    ],
 
     'view' => ['label' => 'Catalogue view', 'portadas' => 'Covers', 'lista' => 'List', 'tabla' => 'Table', 'sort' => 'Sort by', 'per_page' => 'Per page', 'columns' => 'Columns', 'apply' => 'Apply',
         'sorts' => ['titulo' => 'Title', 'autor' => 'Author', 'anio' => 'Publication year', 'recientes' => 'Recently added']],

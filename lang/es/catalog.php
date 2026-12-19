@@ -160,6 +160,14 @@ return [
     'main_issue' => 'Número (datos de publicación y portada)',
     'main_sheet' => 'Hoja (datos de publicación y portada)',
     'main_edition_help' => 'Este formulario edita la primera edición. Las demás se editan desde su propia tarjeta en la ficha.',
+    'digital' => [
+        'badge' => 'Digital', 'medium' => 'Tipo de ejemplar', 'physical' => 'Físico', 'digital' => 'Digital (archivo electrónico)',
+        'source' => 'Dónde está', 'sources' => ['path' => 'Ruta (disco, NAS, carpeta)', 'url' => 'Enlace web', 'paperless' => 'Paperless-ngx', 'upload' => 'Archivo subido a la biblioteca'],
+        'format' => 'Formato del archivo', 'location' => 'Ruta, enlace o ID', 'location_hint' => 'p. ej. \\NAS\libros\manual.pdf, https://… o el ID del documento en Paperless',
+        'file' => 'Archivo', 'file_hint' => 'Hasta 50 MB (tu hosting puede limitarlo más). Se guarda en privado y solo lo descargan los miembros.', 'file_current' => 'Actual: :name.', 'remove_file' => 'Quitar el archivo subido',
+        'download' => 'Descargar', 'open_paperless' => 'Abrir en Paperless (documento :id)', 'no_paperless_url' => 'indica la dirección de Paperless en Ajustes para enlazarlo',
+        'err_url' => 'Escribe un enlace que empiece por http:// o https://.', 'err_paperless' => 'El ID de Paperless es un número (aparece en la dirección del documento).', 'err_path' => 'Indica la ruta del archivo.', 'err_upload' => 'Sube el archivo.',
+    ],
 
     'view' => ['label' => 'Vista del catálogo', 'portadas' => 'Portadas', 'lista' => 'Lista', 'tabla' => 'Tabla', 'sort' => 'Ordenar por', 'per_page' => 'Por página', 'columns' => 'Columnas', 'apply' => 'Aplicar',
         'sorts' => ['titulo' => 'Título', 'autor' => 'Autor', 'anio' => 'Año de publicación', 'recientes' => 'Añadidos recientemente']],

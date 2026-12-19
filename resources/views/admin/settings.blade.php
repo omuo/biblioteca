@@ -30,6 +30,8 @@
     <p class="muted">{{ __('app.settings.books_help') }}</p>
     <x-field name="google_books_key" :label="__('app.settings.google_key')" :hint="$s['has_google_key'] ? __('app.settings.google_key_set') : null" autocomplete="off" data-lpignore="true" data-1p-ignore />
     @if ($s['has_google_key'])<x-check name="clear_google_key" :label="__('app.settings.google_key_clear')" :checked="false" />@endif
+    <h2 class="section-title">{{ __('app.settings.docs') }}</h2>
+    <x-field name="paperless_url" type="url" :label="__('app.settings.paperless_url')" :value="$s['paperless_url']" :hint="__('app.settings.paperless_hint')" />
     <h2 class="section-title">{{ __('app.settings.security') }}</h2>
     <x-check name="totp_required_readers" :label="__('app.settings.totp_readers')" :checked="$s['totp_required_readers']" />
     <div class="form-actions"><button type="submit">{{ __('app.save') }}</button></div>

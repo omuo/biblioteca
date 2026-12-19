@@ -57,6 +57,7 @@
 </main>
 <dialog id="modal" class="modal" aria-label="{{ __('ui.details') }}"><div id="modal-body"></div></dialog>
 <script src="{{ asset('js/modal.js') }}?v=1" defer></script>
+<script src="{{ asset('js/copy-form.js') }}?v=1" defer></script>
 </div>
 </body>
 </html>

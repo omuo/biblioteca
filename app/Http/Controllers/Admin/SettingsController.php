@@ -24,6 +24,7 @@ class SettingsController extends Controller
             'from_address' => Setting::get('mail_from_address'), 'from_name' => Setting::get('mail_from_name', config('app.name')),
             'totp_required_readers' => Setting::bool('totp_required_readers', true),
             'theme' => \App\Support\Theme::current(),
+            'paperless_url' => Setting::get('paperless_url'),
             'has_google_key' => \App\Support\IsbnLookup::googleKey() !== null,
         ]]);
     }
@@ -41,7 +42,9 @@ class SettingsController extends Controller
             'google_books_key' => ['nullable', 'string', 'max:200', 'regex:/^[A-Za-z0-9_\-]+$/'],
             'clear_google_key' => ['nullable', 'boolean'],
             'theme' => ['nullable', Rule::in(\App\Support\Theme::ALL)],
+            'paperless_url' => ['nullable', 'url:http,https', 'max:255'],
         ]);
+        Setting::put('paperless_url', $data['paperless_url'] ?? null);
         if (! empty($data['google_books_key'])) {
             Setting::put('google_books_key', Crypt::encryptString(trim($data['google_books_key'])));
         } elseif ($request->boolean('clear_google_key')) {
