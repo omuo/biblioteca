@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 class EditionController extends CatalogController
 {
-    public const FIELDS = ['isbn', 'publisher', 'place', 'published', 'edition_number', 'volume', 'issue_number', 'scale', 'area', 'sheet_number', 'format', 'pages', 'dimensions', 'notes'];
+    public const FIELDS = ['isbn', 'publisher', 'place', 'published', 'edition_number', 'volume', 'issue_number', 'scale', 'area', 'sheet_number', 'format', 'pages', 'dimensions', 'illustrations', 'weight_g', 'printing', 'legal_deposit', 'binding', 'oclc', 'lccn', 'url', 'notes'];
 
     public static function rules(Library $library, ?Edition $edition): array
     {
@@ -43,6 +43,14 @@ class EditionController extends CatalogController
             'format' => ['nullable', 'string', 'max:50'],
             'pages' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'dimensions' => ['nullable', 'string', 'max:50'],
+            'illustrations' => ['nullable', 'string', 'max:100'],
+            'weight_g' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'printing' => ['nullable', 'string', 'max:50'],
+            'legal_deposit' => ['nullable', 'string', 'max:40'],
+            'binding' => ['nullable', 'string', 'max:50'],
+            'oclc' => ['nullable', 'string', 'max:30'],
+            'lccn' => ['nullable', 'string', 'max:30'],
+            'url' => ['nullable', 'url:http,https', 'max:500'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ];

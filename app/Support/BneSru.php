@@ -55,7 +55,7 @@ class BneSru
     }
 
     /** @return list<array<string, mixed>> */
-    public static function parse(string $xml): array
+    public static function parse(string $xml, string $source = 'BNE'): array
     {
         $dom = new \DOMDocument;
         $prev = libxml_use_internal_errors(true);
@@ -67,8 +67,8 @@ class BneSru
         }
         $xp = new \DOMXPath($dom);
         $out = [];
-        foreach ($xp->query('//*[local-name()="recordData"]/*[local-name()="record"]') as $rec) {
-            $r = self::fromMarc($xp, $rec);
+        foreach ($xp->query('//*[local-name()="record"][*[local-name()="datafield"] or *[local-name()="leader"]]') as $rec) {
+            $r = self::fromMarc($xp, $rec, $source);
             if (filled($r['title'])) {
                 $out[] = $r;
             }
@@ -109,7 +109,7 @@ class BneSru
     }
 
     /** @return array<string, mixed> */
-    private static function fromMarc(\DOMXPath $xp, \DOMNode $rec): array
+    private static function fromMarc(\DOMXPath $xp, \DOMNode $rec, string $source): array
     {
         $authors = [];
         foreach (['100', '700'] as $tag) {
@@ -122,6 +122,15 @@ class BneSru
         $pages = self::subs($xp, $rec, '300', 'a')[0] ?? null;
         $lang = self::subs($xp, $rec, '041', 'a')[0] ?? null;
         $isbn = self::subs($xp, $rec, '020', 'a')[0] ?? null;
+        $subjects = [];
+        foreach (['650', '651'] as $tag) {
+            foreach (self::subs($xp, $rec, $tag, 'a') as $a) {
+                $subjects[] = mb_substr(rtrim(trim($a), ' .,;:'), 0, 200);
+            }
+        }
+        // La clasificación Dewey suele venir con barras de segmentación: «863/.64».
+        $dewey = self::subs($xp, $rec, '082', 'a')[0] ?? null;
+        $udc = self::subs($xp, $rec, '080', 'a')[0] ?? null;
 
         return [
             'title' => self::clean(self::subs($xp, $rec, '245', 'a')[0] ?? null),
@@ -134,7 +143,16 @@ class BneSru
             'summary' => self::subs($xp, $rec, '520', 'a')[0] ?? null,
             'isbn' => $isbn ? Isbn::clean($isbn) : null,
             'cover_url' => null,
-            'source' => 'BNE',
+            'source' => $source,
+            'subjects' => array_slice(array_values(array_unique(array_filter($subjects))), 0, 15),
+            'dewey' => $dewey ? mb_substr(str_replace('/', '', trim($dewey)), 0, 40) : null,
+            'udc' => $udc ? mb_substr(trim($udc), 0, 60) : null,
+            'genre' => self::clean(mb_substr(self::subs($xp, $rec, '655', 'a')[0] ?? '', 0, 100)),
+            'place' => self::clean(self::subs($xp, $rec, '264', 'a')[0] ?? self::subs($xp, $rec, '260', 'a')[0] ?? null),
+            'edition_number' => self::clean(self::subs($xp, $rec, '250', 'a')[0] ?? null),
+            'illustrations' => self::clean(self::subs($xp, $rec, '300', 'b')[0] ?? null),
+            'dimensions' => self::clean(self::subs($xp, $rec, '300', 'c')[0] ?? null),
+            'series' => self::clean(self::subs($xp, $rec, '490', 'a')[0] ?? self::subs($xp, $rec, '830', 'a')[0] ?? null),
         ];
     }
 }

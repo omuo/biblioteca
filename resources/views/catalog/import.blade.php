@@ -21,5 +21,13 @@
         <button type="button" class="secondary" id="scan-start" hidden data-unsupported="{{ __('catalog.scan_unsupported') }}" data-scanning="{{ __('catalog.scan_scanning') }}" data-added="{{ __('catalog.scan_added') }}" data-denied="{{ __('catalog.scan_denied') }}">{{ __('catalog.scan_start') }}</button>
     </div>
 </form>
+<form class="card" method="post" enctype="multipart/form-data" action="{{ route('import.marc', $library) }}">
+    @csrf
+    <h2>{{ __('catalog.marc_import_title') }}</h2>
+    <p class="muted">{{ __('catalog.marc_import_help') }}</p>
+    <input type="file" name="marc" accept=".xml,.txt,application/xml,text/xml" required aria-label="MARCXML">
+    @error('marc')<div class="error">{{ $message }}</div>@enderror
+    <div class="form-actions"><button type="submit">{{ __('catalog.marc_import_button') }}</button></div>
+</form>
 <script src="{{ asset('js/scan.js') }}?v=1" defer></script>
 @endsection

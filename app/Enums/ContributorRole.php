@@ -9,6 +9,10 @@ enum ContributorRole: string
     case Illustrator = 'illustrator';
     case Editor = 'editor';
     case Photographer = 'photographer';
+    case Prologue = 'prologue';
+    case Compiler = 'compiler';
+    case CoverDesigner = 'cover_designer';
+    case Narrator = 'narrator';
     case Other = 'other';
 
     public function label(): string

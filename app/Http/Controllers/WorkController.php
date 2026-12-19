@@ -8,6 +8,7 @@ use App\Models\Edition;
 use App\Models\Library;
 use App\Models\Location;
 use App\Models\Reading;
+use App\Models\Subject;
 use App\Models\Work;
 use App\Support\Audit;
 use Illuminate\Http\Request;
@@ -28,6 +29,8 @@ class WorkController extends CatalogController
             $works->where(function ($w) use ($like) {
                 $w->where('title', 'like', $like)->orWhere('original_title', 'like', $like)
                     ->orWhere('subtitle', 'like', $like)->orWhere('series', 'like', $like)
+                    ->orWhere('genre', 'like', $like)->orWhere('dewey', 'like', $like)->orWhere('udc', 'like', $like)
+                    ->orWhereHas('subjects', fn ($s) => $s->where('name', 'like', $like))
                     ->orWhereHas('contributions.person', fn ($p) => $p->where('name', 'like', $like))
                     ->orWhereHas('editions', fn ($e) => $e->where('isbn', 'like', $like)->orWhere('publisher', 'like', $like));
             });
@@ -37,6 +40,12 @@ class WorkController extends CatalogController
         }
         if ($id = (int) $request->query('tag')) {
             $works->whereHas('tags', fn ($c) => $c->where('tags.id', $id));
+        }
+        if ($id = (int) $request->query('subject')) {
+            $subject = $library->subjects()->find($id);
+            if ($subject) {
+                $works->whereHas('subjects', fn ($c) => $c->whereIn('subjects.id', $subject->descendantIds()));
+            }
         }
         if ($id = (int) $request->query('location')) {
             $loc = $library->locations()->find($id);
@@ -63,6 +72,7 @@ class WorkController extends CatalogController
             'kind' => $kind,
             'categories' => $library->categories()->orderBy('name')->get(),
             'tags' => $library->tags()->orderBy('name')->get(),
+            'subjects' => $library->subjects()->orderBy('name')->get(['id', 'name']),
             'locations' => Location::paths($library->id),
             'canEdit' => $request->user()->can('edit-catalog', $library),
             'total' => $library->works()->count(),
@@ -129,7 +139,7 @@ class WorkController extends CatalogController
     public function show(Request $request, Library $library, Work $work)
     {
         $this->canView($library);
-        $work->load(['contributions.person', 'categories', 'tags', 'editions.copies.location', 'editions.copies.openLoan.borrower']);
+        $work->load(['contributions.person', 'categories', 'tags', 'subjects.parent', 'editions.copies.location', 'editions.copies.openLoan.borrower']);
 
         return view('catalog.show', [
             'library' => $library,
@@ -176,7 +186,7 @@ class WorkController extends CatalogController
 
     private function formData(Library $library, Work $work, bool $withEdition): array
     {
-        $work->loadMissing(['contributions.person', 'categories', 'tags']);
+        $work->loadMissing(['contributions.person', 'categories', 'tags', 'subjects']);
         $rows = $work->exists
             ? $work->contributions->map(fn ($c) => ['name' => $c->person->name, 'role' => $c->role])->all()
             : [['name' => '', 'role' => 'author']];
@@ -188,6 +198,8 @@ class WorkController extends CatalogController
             'rows' => old('contributors', $rows),
             'categories' => $library->categories()->orderBy('name')->get(),
             'selectedCategories' => old('categories', $work->categories->pluck('id')->all()),
+            'subjectsText' => old('subjects', $work->subjects->pluck('name')->implode('; ')),
+            'subjectNames' => $library->subjects()->orderBy('name')->pluck('name'),
             'tagsText' => old('tags', $work->tags->pluck('name')->implode(', ')),
             'locations' => Location::paths($library->id),
             'people' => $library->people()->orderBy('name')->pluck('name'),
@@ -204,6 +216,16 @@ class WorkController extends CatalogController
             'series' => ['nullable', 'string', 'max:255'],
             'series_volume' => ['nullable', 'string', 'max:30'],
             'language' => ['nullable', 'string', 'max:10'],
+            'genre' => ['nullable', 'string', 'max:100'],
+            'original_language' => ['nullable', 'string', 'max:10'],
+            'first_published' => ['nullable', 'string', 'max:20'],
+            'dewey' => ['nullable', 'string', 'max:40'],
+            'udc' => ['nullable', 'string', 'max:60'],
+            'country' => ['nullable', 'string', 'max:60'],
+            'audience' => ['nullable', 'string', 'max:60'],
+            'awards' => ['nullable', 'string', 'max:5000'],
+            'contents' => ['nullable', 'string', 'max:10000'],
+            'subjects' => ['nullable', 'string', 'max:2000'],
             'contributors' => ['nullable', 'array', 'max:30'],
             'contributors.*.name' => ['nullable', 'string', 'max:255'],
             'contributors.*.role' => ['nullable', Rule::enum(ContributorRole::class)],
@@ -213,6 +235,7 @@ class WorkController extends CatalogController
             'kind' => ['nullable', Rule::in(Work::KINDS)],
             'issn' => ['nullable', 'string', 'regex:/^\d{4}-?\d{3}[\dXx]$/'],
         ];
+        CopyController::commaPrice($request);
         $hasEdition = ! $work && (collect(EditionController::FIELDS)->contains(fn ($f) => filled($request->input($f))) || $request->hasFile('cover'));
         if (! $work) {
             $rules += EditionController::rules($library, null);
@@ -222,6 +245,12 @@ class WorkController extends CatalogController
                 'condition' => ['nullable', Rule::in(Copy::CONDITIONS)],
                 'acquired_on' => ['nullable', 'date'],
                 'acquired_from' => ['nullable', 'string', 'max:255'],
+                'price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+                'currency' => ['nullable', 'string', 'size:3', 'alpha'],
+                'acquisition_method' => ['nullable', Rule::in(Copy::METHODS)],
+                'current_value' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+                'signature' => ['nullable', 'string', 'max:60'],
+                'inventory_number' => ['nullable', 'string', 'max:40'],
             ];
         }
         $v = $request->validate($rules);
@@ -234,12 +263,13 @@ class WorkController extends CatalogController
 
         return [
             'kind' => $work?->kind ?? ($v['kind'] ?? 'book'),
-            'work' => collect($v)->only(['title', 'issn', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language'])->map(fn ($x) => $x === '' ? null : $x)->all(),
+            'work' => collect($v)->only(['title', 'issn', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language', 'genre', 'original_language', 'first_published', 'dewey', 'udc', 'country', 'audience', 'awards', 'contents'])->map(fn ($x) => $x === '' ? null : $x)->all(),
             'contributors' => collect($v['contributors'] ?? [])->filter(fn ($c) => filled($c['name'] ?? null))->values()->all(),
             'categories' => $v['categories'] ?? [],
+            'subjects' => collect(explode(';', (string) ($v['subjects'] ?? '')))->map(fn ($t) => trim($t))->filter()->unique(fn ($t) => mb_strtolower($t))->take(30)->all(),
             'tags' => collect(explode(',', (string) ($v['tags'] ?? '')))->map(fn ($t) => trim($t))->filter()->unique(fn ($t) => mb_strtolower($t))->take(30)->all(),
             'edition' => $hasEdition ? collect($v)->only(EditionController::FIELDS)->map(fn ($x) => $x === '' ? null : $x)->all() : null,
-            'copy' => ['location_id' => $v['location_id'] ?? null, 'condition' => $v['condition'] ?? 'good', 'acquired_on' => $v['acquired_on'] ?? null, 'acquired_from' => $v['acquired_from'] ?? null],
+            'copy' => CopyController::clean(['location_id' => $v['location_id'] ?? null, 'condition' => $v['condition'] ?? 'good', 'acquired_on' => $v['acquired_on'] ?? null, 'acquired_from' => $v['acquired_from'] ?? null, 'price' => $v['price'] ?? null, 'currency' => $v['currency'] ?? null, 'acquisition_method' => $v['acquisition_method'] ?? null, 'current_value' => $v['current_value'] ?? null, 'signature' => $v['signature'] ?? null, 'inventory_number' => $v['inventory_number'] ?? null]),
         ];
     }
 
@@ -253,5 +283,6 @@ class WorkController extends CatalogController
         $work->categories()->sync($data['categories']);
         $tagIds = collect($data['tags'])->map(fn ($name) => $library->tags()->firstOrCreate(['name' => $name])->id);
         $work->tags()->sync($tagIds->all());
+        Subject::syncNames($library, $work, $data['subjects']);
     }
 }

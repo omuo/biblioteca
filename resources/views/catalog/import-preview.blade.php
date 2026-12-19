@@ -13,15 +13,18 @@
             <input type="hidden" name="rows[{{ $i }}][isbn]" value="{{ $r['isbn'] }}">
             <input type="hidden" name="rows[{{ $i }}][status]" value="{{ $r['status'] }}">
             <label class="check"><input type="checkbox" name="rows[{{ $i }}][include]" value="1" checked>
-                <strong>ISBN {{ $r['isbn'] }}</strong>
+                <strong>{{ $r['isbn'] !== '' ? 'ISBN '.$r['isbn'] : __('catalog.no_isbn') }}</strong>
                 @if ($r['status'] === 'found')<span class="badge ok">{{ __('catalog.found_in', ['source' => $r['source']]) }}</span>@else<span class="badge warn">{{ __('catalog.not_found') }}</span>@endif
             </label>
             @if ($r['status'] === 'found')
-                @foreach (['subtitle', 'summary', 'language', 'pages', 'cover_url'] as $f)<input type="hidden" name="rows[{{ $i }}][{{ $f }}]" value="{{ $r[$f] ?? '' }}">@endforeach
+                @foreach (['subtitle', 'summary', 'language', 'pages', 'cover_url', 'source', 'series', 'genre', 'place', 'edition_number', 'illustrations', 'dimensions'] as $f)<input type="hidden" name="rows[{{ $i }}][{{ $f }}]" value="{{ $r[$f] ?? '' }}">@endforeach
                 <div class="form-grid">
                     <div class="full"><label>{{ __('catalog.work_title') }}<input type="text" name="rows[{{ $i }}][title]" value="{{ $r['title'] }}" maxlength="255"></label></div>
                     <div><label>{{ __('catalog.authors_comma') }}<input type="text" name="rows[{{ $i }}][authors]" value="{{ $r['authors'] }}"></label></div>
                     <div><label>{{ __('catalog.publisher') }}<input type="text" name="rows[{{ $i }}][publisher]" value="{{ $r['publisher'] ?? '' }}"></label></div>
+                    <div><label>{{ __('catalog.dewey') }}<input type="text" name="rows[{{ $i }}][dewey]" value="{{ $r['dewey'] ?? '' }}" maxlength="40"></label></div>
+                    <div><label>{{ __('catalog.udc') }}<input type="text" name="rows[{{ $i }}][udc]" value="{{ $r['udc'] ?? '' }}" maxlength="60"></label></div>
+                    <div class="full"><label>{{ __('catalog.subjects') }}<input type="text" name="rows[{{ $i }}][subjects]" value="{{ $r['subjects'] ?? '' }}"></label></div>
                     <div><label>{{ __('catalog.published') }}<input type="text" name="rows[{{ $i }}][published]" value="{{ $r['published'] ?? '' }}" maxlength="20"></label></div>
                 </div>
             @else

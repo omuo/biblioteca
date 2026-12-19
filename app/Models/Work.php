@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['title', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language', 'pending', 'issn'])]
+#[Fillable(['title', 'original_title', 'subtitle', 'summary', 'series', 'series_volume', 'language', 'pending', 'issn', 'genre', 'original_language', 'first_published', 'dewey', 'udc', 'country', 'audience', 'awards', 'contents'])]
 class Work extends Model
 {
     use SoftDeletes;
@@ -33,6 +33,11 @@ class Work extends Model
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class);
+    }
+
+    public function subjects(): BelongsToMany
+    {
+        return $this->belongsToMany(Subject::class);
     }
 
     public function tags(): BelongsToMany

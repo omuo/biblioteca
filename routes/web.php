@@ -11,6 +11,7 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\MarcController;
 use App\Http\Controllers\OrganizeController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
@@ -71,10 +72,13 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::get('catalogo/importar', [ImportController::class, 'form'])->name('import');
             Route::get('catalogo/buscar', [ImportController::class, 'search'])->name('search');
             Route::post('catalogo/importar', [ImportController::class, 'preview'])->name('import.preview');
+            Route::post('catalogo/importar/marc', [ImportController::class, 'previewMarc'])->name('import.marc');
             Route::post('catalogo/importar/guardar', [ImportController::class, 'store'])->name('import.store');
             Route::get('catalogo/nueva', [WorkController::class, 'create'])->name('works.create');
             Route::post('catalogo', [WorkController::class, 'store'])->name('works.store');
             Route::get('catalogo/{work}', [WorkController::class, 'show'])->name('works.show');
+            Route::get('catalogo/{work}/marc', [MarcController::class, 'show'])->name('works.marc');
+            Route::get('catalogo/{work}/marc.xml', [MarcController::class, 'work'])->name('works.marc.xml');
             Route::get('catalogo/{work}/editar', [WorkController::class, 'edit'])->name('works.edit');
             Route::put('catalogo/{work}', [WorkController::class, 'update'])->name('works.update');
             Route::delete('catalogo/{work}', [WorkController::class, 'destroy'])->name('works.destroy');
@@ -99,6 +103,7 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::put('catalogo/{work}/lectura', [ReadingController::class, 'save'])->name('readings.save');
             Route::delete('catalogo/{work}/lectura', [ReadingController::class, 'destroy'])->name('readings.destroy');
 
+            Route::get('exportar/marc.{format}', [MarcController::class, 'library'])->whereIn('format', ['xml', 'mrc'])->name('export.marc');
             Route::get('exportar', [ExportController::class, 'show'])->name('export');
             Route::post('exportar', [ExportController::class, 'download'])->name('export.download');
 
@@ -106,6 +111,10 @@ Route::middleware(['auth', 'totp'])->group(function () {
             Route::post('ubicaciones', [OrganizeController::class, 'storeLocation'])->name('locations.store');
             Route::put('ubicaciones/{location}', [OrganizeController::class, 'updateLocation'])->name('locations.update');
             Route::delete('ubicaciones/{location}', [OrganizeController::class, 'destroyLocation'])->name('locations.destroy');
+            Route::post('materias', [OrganizeController::class, 'storeSubject'])->name('subjects.store');
+            Route::post('materias/importar', [OrganizeController::class, 'importSubjects'])->name('subjects.import');
+            Route::put('materias/{subject}', [OrganizeController::class, 'updateSubject'])->name('subjects.update');
+            Route::delete('materias/{subject}', [OrganizeController::class, 'destroySubject'])->name('subjects.destroy');
             Route::post('categorias', [OrganizeController::class, 'storeCategory'])->name('categories.store');
             Route::delete('categorias/{category}', [OrganizeController::class, 'destroyCategory'])->name('categories.destroy');
 

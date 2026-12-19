@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['isbn', 'publisher', 'place', 'published', 'edition_number', 'volume', 'issue_number', 'scale', 'area', 'sheet_number', 'format', 'pages', 'dimensions', 'cover_path', 'cover_url', 'notes'])]
+#[Fillable(['isbn', 'publisher', 'place', 'published', 'edition_number', 'volume', 'issue_number', 'scale', 'area', 'sheet_number', 'format', 'pages', 'dimensions', 'illustrations', 'weight_g', 'printing', 'legal_deposit', 'binding', 'oclc', 'lccn', 'url', 'cover_path', 'cover_url', 'notes'])]
 class Edition extends Model
 {
     use SoftDeletes;

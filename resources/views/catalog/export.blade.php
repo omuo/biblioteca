@@ -15,4 +15,9 @@
     <div class="form-actions"><button type="submit">{{ __('catalog.export_download') }}</button></div>
 </form>
 @endif
+<div class="card">
+    <h2>MARC 21</h2>
+    <p class="muted">{{ __('catalog.marc_export_help') }}</p>
+    <div class="form-actions"><a class="btn" href="{{ route('export.marc', [$library, 'xml']) }}">MARCXML (.xml)</a> <a class="btn secondary" href="{{ route('export.marc', [$library, 'mrc']) }}">ISO 2709 (.mrc)</a></div>
+</div>
 @endsection
